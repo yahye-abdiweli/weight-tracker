@@ -20,32 +20,53 @@ begin
   return k;
 end $$;
 
-create function public.add_watch(key text, day date, steps numeric default null, weight numeric default null, workout_minutes numeric default null)
-returns void language plpgsql security definer set search_path = '' as $$
+-- Shortcuts sends a health total as text, one value a line, sometimes with a unit or a thousands comma.
+create function public.watch_values(t text) returns numeric[]
+language sql immutable set search_path = '' as $$
+  select array_agg(m[1]::numeric) from (
+    select regexp_match(replace(line, ',', ''), '(\d{1,9}(?:\.\d{1,9})?)') as m
+    from regexp_split_to_table(left(t, 20000), '\n') as line) x
+  where m is not null;
+$$;
+
+-- move: active calories. exercise: minutes. steps: a count. stand: minutes stood, one line for each hour of the day.
+-- Answers with what it was sent, so the shortcut can show it. It never shows what is stored.
+create function public.add_watch(key text, move text default null, exercise text default null, steps text default null,
+  stand text default null, weight text default null, day date default null)
+returns text language plpgsql security definer set search_path = '' as $$
 declare
-  who uuid;
-  old jsonb;
-  w   jsonb;
+  who  uuid;
+  old  jsonb;
+  w    jsonb;
+  v_move numeric := (select round(sum(x)) from unnest(public.watch_values(move)) x);
+  v_ex   numeric := (select round(sum(x)) from unnest(public.watch_values(exercise)) x);
+  v_step numeric := (select round(sum(x)) from unnest(public.watch_values(steps)) x);
+  v_stand numeric := (select count(*) filter (where x >= 1) from unnest(public.watch_values(stand)) x having count(*) > 0);
+  v_kg   numeric := round((public.watch_values(weight))[1], 2);
+  d date := coalesce(day, (now() at time zone 'Europe/London')::date);
 begin
   select user_id into who from public.watch_keys where key_hash = encode(sha256(add_watch.key::bytea), 'hex');
-  if who is null then raise exception 'unknown key'; end if;
-  if day is null or day < current_date - 7 or day > current_date + 1 then raise exception 'day out of range'; end if;
-  if steps not between 0 and 100000 or weight not between 40 and 250 or workout_minutes not between 0 and 1440 then
-    raise exception 'value out of range';
+  if who is null then raise exception 'That key is not right. Make a new one in the app and paste it in again.'; end if;
+  if d < current_date - 7 or d > current_date + 1 then raise exception 'That day is out of range.'; end if;
+  if v_move > 10000 or v_ex > 1440 or v_step > 100000 or v_stand > 24 or v_kg not between 40 and 250 then
+    raise exception 'A number looks wrong. Move %, Exercise %, Steps %, Stand %.', coalesce(v_move, 0), coalesce(v_ex, 0), coalesce(v_step, 0), coalesce(v_stand, 0);
   end if;
-  -- The shortcut can send part of a day, so a day's totals only ever go up.
-  select data -> 'watch' into old from public.docs where user_id = who and path = 'days/' || to_char(day, 'YYYY-MM-DD');
-  steps := greatest(round(steps), case when steps is not null then (old ->> 'steps')::numeric end);
-  workout_minutes := greatest(round(workout_minutes), case when workout_minutes is not null then (old ->> 'minutes')::numeric end);
-  w := jsonb_strip_nulls(jsonb_build_object('steps', steps, 'weight', round(weight, 2), 'minutes', workout_minutes));
-  if w = '{}'::jsonb then return; end if;
-  insert into public.docs as d (user_id, path, data)
-  values (who, 'days/' || to_char(day, 'YYYY-MM-DD'), jsonb_build_object('date', to_char(day, 'YYYY-MM-DD'), 'watch', w))
+  w := jsonb_strip_nulls(jsonb_build_object('move', v_move, 'exercise', v_ex, 'steps', v_step, 'stand', v_stand));
+  if w = '{}'::jsonb and v_kg is null then
+    return 'Nothing arrived. Check that each field uses the Value of its Health Samples.';
+  end if;
+  -- An early run can hold part of a day, so a day's totals only ever go up.
+  select data -> 'watch' into old from public.docs where user_id = who and path = 'days/' || to_char(d, 'YYYY-MM-DD');
+  w := (select coalesce(jsonb_object_agg(k, greatest(v::numeric, (old ->> k)::numeric)), '{}'::jsonb) from jsonb_each_text(w) e(k, v));
+  if v_kg is not null then w := w || jsonb_build_object('weight', v_kg); end if;
+  insert into public.docs as t (user_id, path, data)
+  values (who, 'days/' || to_char(d, 'YYYY-MM-DD'), jsonb_build_object('date', to_char(d, 'YYYY-MM-DD'), 'watch', w))
   on conflict (user_id, path) do update
-    set data = public.merge_json(d.data, excluded.data), updated_at = clock_timestamp()
-    where not coalesce(d.data -> 'watch', '{}'::jsonb) @> w;
+    set data = public.merge_json(t.data, excluded.data), updated_at = clock_timestamp()
+    where not coalesce(t.data -> 'watch', '{}'::jsonb) @> w;
+  return 'Saved. ' || concat_ws(', ', 'Move ' || v_move, 'Exercise ' || v_ex, 'Stand ' || v_stand, 'Steps ' || v_step, 'Weight ' || v_kg) || '.';
 end $$;
 
-revoke execute on function public.new_watch_key(), public.add_watch(text, date, numeric, numeric, numeric) from public, anon, authenticated;
+revoke execute on function public.new_watch_key(), public.watch_values(text), public.add_watch(text, text, text, text, text, text, date) from public, anon, authenticated;
 grant execute on function public.new_watch_key() to authenticated;
-grant execute on function public.add_watch(text, date, numeric, numeric, numeric) to anon;
+grant execute on function public.add_watch(text, text, text, text, text, text, date) to anon;

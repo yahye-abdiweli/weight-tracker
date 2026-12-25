@@ -21,6 +21,6 @@ With `config.js` left empty, the app keeps everything on the device.
 
 - Changes save on the device first and wait in an outbox until the device is online.
 - The database merges changes field by field, so edits made on two devices to different parts of a day are both kept. If both changed the same thing, the last one to sync wins.
-- Apple Watch data arrives through `add_watch` from an iPhone Shortcut. Its key can only add watch data for the last week.
+- Apple Watch data arrives through `add_watch` from an iPhone Shortcut. It sends active calories, exercise minutes, steps and stand hours. Its key can only add watch data for the last week.
 
 After changing a font, an icon or `config.js`, raise the number in `CACHE` in `sw.js` so phones fetch the new copy.
