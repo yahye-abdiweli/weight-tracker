@@ -13,6 +13,8 @@ Nothing personal is in this repository. Goals, meals and logs are entered in the
 1. Run `supabase/schema.sql`, then `supabase/watch.sql`, in a new Supabase project.
 2. Put the project's URL and **publishable** key in `config.js`. Both are safe to publish, because the database rules limit each person to their own rows. Never add a secret key.
 
+3. In the project's Authentication settings, under URL Configuration, set the Site URL to the app's address, so sign-in links in emails open the app.
+
 With `config.js` left empty, the app keeps everything on the device.
 
 ## How sync works
