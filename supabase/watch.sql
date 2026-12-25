@@ -24,6 +24,7 @@ create function public.add_watch(key text, day date, steps numeric default null,
 returns void language plpgsql security definer set search_path = '' as $$
 declare
   who uuid;
+  old jsonb;
   w   jsonb;
 begin
   select user_id into who from public.watch_keys where key_hash = encode(sha256(add_watch.key::bytea), 'hex');
@@ -32,7 +33,11 @@ begin
   if steps not between 0 and 100000 or weight not between 40 and 250 or workout_minutes not between 0 and 1440 then
     raise exception 'value out of range';
   end if;
-  w := jsonb_strip_nulls(jsonb_build_object('steps', round(steps), 'weight', round(weight, 2), 'minutes', round(workout_minutes)));
+  -- The shortcut can send part of a day, so a day's totals only ever go up.
+  select data -> 'watch' into old from public.docs where user_id = who and path = 'days/' || to_char(day, 'YYYY-MM-DD');
+  steps := greatest(round(steps), case when steps is not null then (old ->> 'steps')::numeric end);
+  workout_minutes := greatest(round(workout_minutes), case when workout_minutes is not null then (old ->> 'minutes')::numeric end);
+  w := jsonb_strip_nulls(jsonb_build_object('steps', steps, 'weight', round(weight, 2), 'minutes', workout_minutes));
   if w = '{}'::jsonb then return; end if;
   insert into public.docs as d (user_id, path, data)
   values (who, 'days/' || to_char(day, 'YYYY-MM-DD'), jsonb_build_object('date', to_char(day, 'YYYY-MM-DD'), 'watch', w))
