@@ -1,7 +1,7 @@
 // The page itself comes from the internet when it answers within 2.5 seconds, so updates
 // show straight away. Otherwise, and for every other file, the saved copy is used.
-const CACHE = 'weight-tracker-v4';
-const FILES = ['./', 'config.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
+const CACHE = 'weight-tracker-v5';
+const FILES = ['./', 'config.js', 'foods.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'fonts/inter.woff2', 'fonts/jetbrains-mono.woff2', 'fonts/plus-jakarta-sans.woff2', 'fonts/space-grotesk.woff2', 'fonts/urbanist.woff2'];
 
 self.addEventListener('install', e => {
