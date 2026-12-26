@@ -6,11 +6,11 @@ There is no build step. The app is `index.html`, plus fonts, icons, a manifest, 
 
 ## Your data
 
-Nothing personal is in this repository. Goals, meals and logs are entered in the app, saved on the device, and synced to your own Supabase project if you sign in.
+Nothing personal is in this repository. Goals, meals and logs are entered in the app, saved on the device, and synced to your own Supabase project if you sign in. Progress photos never leave the device, so they are not in backups either.
 
 ## Food search and barcodes
 
-- Everyday foods are built in (`foods.js`) and work offline. The values come from [McCance and Widdowson's Composition of Foods Integrated Dataset 2021](https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid) by Public Health England. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The short names and typical portions are this app's own.
+- Everyday foods are built in (`foods.js`) and work offline. The values come from [McCance and Widdowson's Composition of Foods Integrated Dataset 2021](https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid) by Public Health England. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The short names and typical portions are this app's own. Three entries marked "typical" (whey powder, 0% Greek yoghurt, protein bar) are middle values from Open Food Facts.
 - Shop products and barcodes are looked up in [Open Food Facts](https://world.openfoodfacts.org), under the [Open Database Licence](https://opendatacommons.org/licenses/odbl/1-0/). Volunteers type them in, so they can be wrong. Only the search words or the barcode are sent, and only when you search or scan. The app stays within its limits of 10 searches and 15 products a minute.
 - Barcodes are read on the device by [zxing-wasm](https://github.com/Sec-ant/zxing-wasm). Pictures never leave it. Licences are in `scan/LICENSES.txt`.
 
