@@ -23,6 +23,14 @@ Nothing personal is in this repository. Goals, meals and logs are entered in the
 
 With `config.js` left empty, the app keeps everything on the device.
 
+### Reminders (optional)
+
+1. Deploy `supabase/functions/remind` with JWT checks off. It checks the sign-in itself, and makes its own push keys on first use.
+2. If you host the page somewhere else, change `APP` at the top of its `index.ts`.
+3. Put your project's address in `supabase/remind.sql` and run it.
+
+Nothing is sent until a device turns reminders on in the app. On an iPhone that only works from the Home Screen icon.
+
 ## How sync works
 
 - Changes save on the device first and wait in an outbox until the device is online.
