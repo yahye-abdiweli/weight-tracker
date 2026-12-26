@@ -24,3 +24,12 @@ With `config.js` left empty, the app keeps everything on the device.
 - Apple Watch data arrives through `add_watch` from an iPhone Shortcut. It sends active calories, exercise minutes, steps and stand hours. Its key can only add watch data for the last week.
 
 After changing a font, an icon or `config.js`, raise the number in `CACHE` in `sw.js` so phones fetch the new copy.
+
+## Budget app
+
+`budget/` is a separate app that shares this site, the sign-in, `config.js` and the fonts. It has its own table, `budget_docs`, its own `sw.js` and its own saved data on the device. Nothing in it touches the tracker's data.
+
+- Run `supabase/budget.sql` after `schema.sql` to set it up.
+- No personal figures are in the code. Bills, debts and first limits are read from the `plan` row in the signed-in person's own account. Its fields are described at the top of the script in `budget/index.html`.
+- After changing an icon, a font, `config.js` or the spreadsheet reader, raise the number in `CACHE` in `budget/sw.js` too.
+- `xlsx.full.min.js` is SheetJS 0.18.5 (Apache 2.0), kept here so imports work offline.

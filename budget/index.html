@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Budget</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a3a3a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://fsnyrtqronmxeebecxwa.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Budget">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face { font-family: "Inter"; src: url(../fonts/inter.woff2) format("woff2"); font-weight: 100 900; font-display: swap }
+@font-face { font-family: "JetBrains Mono"; src: url(../fonts/jetbrains-mono.woff2) format("woff2"); font-weight: 100 800; font-display: swap }
+@font-face { font-family: "Plus Jakarta Sans"; src: url(../fonts/plus-jakarta-sans.woff2) format("woff2"); font-weight: 200 800; font-display: swap }
+@font-face { font-family: "Space Grotesk"; src: url(../fonts/space-grotesk.woff2) format("woff2"); font-weight: 300 700; font-display: swap }
+@font-face { font-family: "Urbanist"; src: url(../fonts/urbanist.woff2) format("woff2"); font-weight: 100 900; font-display: swap }
+/* registered as colours so the light fades from one tab to the next */
+@property --go { syntax: "<color>"; inherits: true; initial-value: #35e0c2 }
+@property --l1 { syntax: "<color>"; inherits: true; initial-value: #0b5a54 }
+@property --l2 { syntax: "<color>"; inherits: true; initial-value: #15306b }
+:root { color-scheme: dark; --font: "Space Grotesk"; --go: #35e0c2; --l1: #0b5a54; --l2: #15306b; --bg: #050708; --ink: #f4f7f7; --mute: #a9b6b8; --hot: #ff7a6b; --on: #071011;
+  --card: linear-gradient(160deg, #ffffff1c, #ffffff08); --line: #ffffff21; --soft: #ffffff14; --solid: #161c1e; --field: #0006; --glass: #0b1112; --sh: 0 20px 40px #0005; --btn: var(--go); --tile: 38%;
+  --hatch: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 15%, transparent) 0 1.5px, transparent 1.5px 7px), color-mix(in srgb, var(--ink) 5%, transparent); --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --Takeaways: #ff6f61; --General: #b9a5ff; --Shopping: #ff7fc0; --Transport: #5fb2ff; --Groceries: #4fe08a; --Bills: #ffbe4d; --Unsorted: #d6dedf;
+  --sky: radial-gradient(110% 48% at 62% -8%, var(--l1), transparent), radial-gradient(80% 40% at -10% 60%, color-mix(in srgb, var(--l2) 62%, transparent), transparent), radial-gradient(70% 34% at 112% 100%, color-mix(in srgb, var(--l1) 60%, transparent), transparent);
+  transition: --go .6s, --l1 .6s, --l2 .6s }
+:root[data-tab=spend] { --go: #ff8ac2; --l1: #6b1748; --l2: #3a1a78 }
+:root[data-tab=bills] { --go: #ffbe4d; --l1: #6e4306; --l2: #5a1b16 }
+:root[data-tab=debts] { --go: #ff7a6b; --l1: #7a1c14; --l2: #43166b }
+:root[data-tab=trends] { --go: #7db4ff; --l1: #123f86; --l2: #0b5560 }
+/* looks: Aurora is the set above, the rest change its values */
+:root[data-look=ember] { --bg: #060607; --ink: #f7f5f4; --mute: #c0bbba; --solid: #1a1615; --glass: #120b0b }
+:root[data-look=ember]:is([data-tab=now], [data-tab=data]) { --go: #ff6a57; --l1: #8f1b10; --l2: #0f2b57 }
+:root[data-look=ember][data-tab=debts] { --go: #ff6f9f; --l1: #7c1240; --l2: #43166b }
+:root[data-look=neon] { --font: Inter; --bg: #05040b; --ink: #f4f2ff; --mute: #bcb8dc; --card: linear-gradient(200deg, #2a2466b8, #0f0d20e0 46%); --line: #7a6cff8c; --soft: #8d82ff29; --solid: #121026; --glass: #0a0820; --on: #0a0720; --sh: 0 0 26px #6a55ff2e; --btn: linear-gradient(95deg, #4fd3e4, #a27bff);
+  --Takeaways: #ff8fa3; --General: #a98cff; --Shopping: #ff8fe0; --Transport: #62b4ff; --Groceries: #5ff0b8; --Bills: #ffcf6b;
+  --sky: radial-gradient(80% 40% at 0 0, #3a2391, transparent), radial-gradient(70% 38% at 110% 88%, #7a1a78a6, transparent), radial-gradient(60% 30% at 100% 22%, #0f4a6b80, transparent) }
+:root[data-look=neon][data-tab] { --go: #62dbe9 }
+:root:is([data-look=sky], [data-look=paper]) { color-scheme: light; --ink: #0c0f11; --mute: #4d575d; --hot: #b3311c; --on: #fff; --soft: #0c0f1112; --solid: #fff; --field: #ffffffb3; --glass: #fff; --sh: 0 1px 1px #3a525e0a, 0 14px 34px #3a525e14; --tile: 15%;
+  --Takeaways: #c43d2b; --General: #6a4fd0; --Shopping: #bd2f7f; --Transport: #1d6fa5; --Groceries: #22794a; --Bills: #a8590a; --Unsorted: #5b666c }
+:root[data-look=sky] { --font: Urbanist; --bg: #f1f3f4; --card: #ffffffd1; --line: #0c0f1117; --field: #0c0f1108; --btn: #0c0f11;
+  --sky: radial-gradient(46% 11% at 84% 15%, #ffffffd9, transparent), radial-gradient(60% 9% at 62% 21%, #ffffffb8, transparent), radial-gradient(50% 8% at 8% 28%, #ffffff9e, transparent), radial-gradient(70% 22% at 96% 62%, #ffe3d59c, transparent), radial-gradient(60% 22% at 0 78%, #dfe6ff96, transparent), linear-gradient(180deg, #b3cbd8, #d3e1e7 24%, #ecf0f1 52%, #f4f3f1) }
+:root[data-look=paper] { --font: "Plus Jakarta Sans"; --bg: #eeeef0; --card: #fff; --line: #0c0f1112; --btn: #0c0f11; --field: #f4f4f5; --sky: linear-gradient(#e9e9ec, #f3f3f4) }
+:root:is([data-look=sky], [data-look=paper]):is([data-tab=now], [data-tab=data]) { --go: #0b7565 }
+:root:is([data-look=sky], [data-look=paper])[data-tab=spend] { --go: #bd2f7f }
+:root:is([data-look=sky], [data-look=paper])[data-tab=bills] { --go: #a8590a }
+:root:is([data-look=sky], [data-look=paper])[data-tab=debts] { --go: #b3311c }
+:root:is([data-look=sky], [data-look=paper])[data-tab=trends] { --go: #1d6fa5 }
+* { box-sizing: border-box; min-width: 0 }
+[hidden] { display: none !important }
+html, body { height: 100% }
+body { margin: 0; color: var(--ink); font: 500 16px/1.45 var(--font), system-ui, sans-serif; background: var(--bg); overflow: hidden; -webkit-tap-highlight-color: transparent }
+#sky { position: fixed; inset: 0; background: var(--sky) }
+#sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px) 0 0/44px 44px, linear-gradient(90deg, color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px) 0 0/44px 44px; -webkit-mask: linear-gradient(#000, transparent 70%); mask: linear-gradient(#000, transparent 70%) }
+#scroll { position: relative; height: 100%; overflow-y: auto; overflow-x: hidden; padding: calc(14px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom)) }
+main, header { max-width: 1040px; margin: auto }
+h1, h2, h3, p { margin: 0 } h1 { font-size: 24px; font-weight: 500; letter-spacing: -.02em } h2 { font-size: 17px; font-weight: 600 } h3 { font-size: 15px; font-weight: 600 }
+button, input, select, textarea { font: inherit; color: inherit }
+button, select, .file { border: 0; border-radius: 99px; background: var(--soft); min-height: 44px; padding: 8px 18px; cursor: pointer; touch-action: manipulation }
+button { transition: transform .14s } button:active { transform: scale(.97) } button:disabled { opacity: .35; cursor: default }
+input, textarea { background: var(--field); border: 1px solid var(--line); border-radius: 16px; min-height: 48px; padding: 8px 14px; font-size: 16px; width: 100% }
+select { font-size: 16px; appearance: none; -webkit-appearance: none; text-align: center; text-align-last: center } option, optgroup { background: var(--solid); color: var(--ink) }
+:focus-visible, .file:focus-within { outline: 2px solid var(--go); outline-offset: 3px }
+.go { background: var(--btn); color: var(--on); font-weight: 700; min-height: 54px; text-align: center }
+.file { display: grid; place-items: center; cursor: pointer } .file input { position: absolute; width: 1px; height: 1px; min-height: 0; opacity: 0; padding: 0 }
+.mute { color: var(--mute) } .sm { font-size: 14px } .hot { color: var(--hot) } .mono { font-family: var(--mono); font-size: 13px; letter-spacing: -.02em }
+.row { display: flex; align-items: center; gap: 10px } .sp { justify-content: space-between } .wrap { flex-wrap: wrap }
+header { display: grid; gap: 10px; margin-bottom: 8px } header .round { width: 44px; padding: 0; font-size: 22px; line-height: 1 }
+.page { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); align-items: start } .page > * { animation: in .4s cubic-bezier(.2, .9, .3, 1) backwards } @keyframes in { from { opacity: 0; transform: translateY(14px) } }
+.col { display: grid; gap: 12px; align-content: start }
+.card { position: relative; background: var(--card); border-radius: 28px; padding: 20px; display: grid; gap: 14px; align-content: start; box-shadow: inset 0 0 0 1px var(--line), var(--sh) }
+.card.lit::before, .card.lit::after { content: ""; position: absolute; width: 22px; height: 22px; pointer-events: none; border: 1.5px solid var(--go) } .card.lit::before { left: 9px; top: 9px; border-width: 1.5px 0 0 1.5px; border-radius: 20px 0 0 } .card.lit::after { right: 9px; bottom: 9px; border-width: 0 1.5px 1.5px 0; border-radius: 0 0 20px }
+.num { font-weight: 300; letter-spacing: -.045em; line-height: 1.05; font-variant-numeric: tabular-nums } .big { font-size: clamp(42px, 12vw, 56px) }
+#looks[open] { animation: up .28s cubic-bezier(.2, .9, .3, 1) } @keyframes up { from { transform: translateY(24px); opacity: 0 } }
+@media (hover: hover) { .card:hover { background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0), color-mix(in srgb, var(--go) 16%, transparent), transparent), var(--card) } }
+.ping { fill: none; stroke: var(--go); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: ping 2.4s ease-out infinite } @keyframes ping { to { transform: scale(3.6); opacity: 0 } }
+#looks { border: 0; border-radius: 28px; background: var(--solid); color: var(--ink); width: min(440px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 20px; box-shadow: inset 0 0 0 1px var(--line), 0 30px 80px #0008 } #looks::backdrop { background: #0008 }
+#pick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0 } #pick button { border-radius: 24px; min-height: 104px; padding: 16px; text-align: left; display: grid; align-content: space-between; box-shadow: inset 0 0 0 1px #8886 } #pick button:first-child { grid-column: 1/-1 } #pick b { font-size: 28px; font-weight: 300; letter-spacing: -.04em; line-height: 1.1 } #pick [aria-pressed=true] { outline: 3px solid var(--go); outline-offset: 3px } #looks .go { width: 100% }
+/* dial */
+#dial { position: relative; width: min(100%, 390px); margin: 0 auto; padding: 0; background: none; border-radius: 50%; display: block; aspect-ratio: 1 }
+#dial svg { display: block; width: 100% } #dial circle { fill: none } #dial { touch-action: pan-y; cursor: grab } #dial:active { transform: none; cursor: grabbing }
+#spin { transform-origin: 170px 170px; animation: spin 40s linear infinite } @keyframes spin { to { transform: rotate(360deg) } } #days path { animation: lit .45s backwards } @keyframes lit { from { opacity: 0 } }
+#face { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; pointer-events: none }
+.reel { display: flex; font-size: min(56px, 14vw); line-height: 1.1; height: 1.1em; overflow: hidden } .reel span { height: 1.1em; overflow: hidden } .reel .z { width: 0 } .reel b { display: block; font-weight: 300; will-change: transform } .reel i { display: block; font-style: normal; height: 1.1em } .reel .dim { opacity: .55 }
+.chip { background: var(--soft); border-radius: 99px; padding: 5px 13px; font-size: 13px; font-weight: 600 }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); padding: 16px 4px } .trio > div { padding: 0 12px } .trio > div + div { border-left: 1px solid var(--line) } .trio .num { display: block; font-size: clamp(18px, 5.4vw, 28px) } .trio .sm { font-size: 13px; line-height: 1.3 }
+/* ruler: a native sideways scroller, 24px to the pound */
+#rule { position: relative; height: 74px; margin: 0 -20px } #tape { position: absolute; inset: 0; overflow-x: scroll; overflow-y: hidden; scrollbar-width: none; cursor: grab; touch-action: pan-x pan-y; -webkit-mask: linear-gradient(90deg, transparent, #000 35% 65%, transparent); mask: linear-gradient(90deg, transparent, #000 35% 65%, transparent) } #tape::-webkit-scrollbar { display: none }
+#tape > div { position: relative; height: 100%; width: calc(100% + 2400px) } #marks { position: absolute; left: calc(50% - 1200px); width: 2402px; top: 0; height: 100%; margin-left: -1px; background: linear-gradient(90deg, var(--ink) 2px, transparent 2px) 0 0/120px 30px repeat-x, linear-gradient(90deg, color-mix(in srgb, var(--ink) 60%, transparent) 2px, transparent 2px) 0 0/24px 20px repeat-x, linear-gradient(90deg, color-mix(in srgb, var(--ink) 33%, transparent) 1px, transparent 1px) 0 0/12px 12px repeat-x }
+#marks span { position: absolute; top: 36px; width: 60px; margin-left: -29px; text-align: center } #rule::after { content: ""; position: absolute; left: 50%; top: 0; width: 4px; height: 40px; margin-left: -2px; border-radius: 4px; background: var(--go); box-shadow: 0 0 14px var(--go); pointer-events: none }
+.cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px } .cats button { border-radius: 18px; padding: 8px 4px; font-size: 14px; display: grid; justify-items: center; gap: 2px } .cats [aria-pressed=true] { background: color-mix(in srgb, var(--c) 26%, transparent); box-shadow: inset 0 0 0 1.5px var(--c) }
+svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none }
+.bar { height: 14px; border-radius: 7px; overflow: hidden; background: var(--hatch) } .bar i { display: block; height: 100%; border-radius: 7px; background: linear-gradient(90deg, color-mix(in srgb, var(--c, var(--go)) 70%, var(--glass)), var(--c, var(--go))); transition: width .6s cubic-bezier(.2, .9, .3, 1) }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px } .tiles button { border-radius: 26px; padding: 16px; text-align: left; display: grid; gap: 4px; background: radial-gradient(120% 100% at 0 0, color-mix(in srgb, var(--c) var(--tile), transparent), color-mix(in srgb, var(--c) 8%, transparent) 65%, transparent), var(--card); box-shadow: inset 0 0 0 1px var(--line) } .tiles [aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--c) } .tiles .ic { color: var(--c) } .tiles .num { font-size: 28px } .tiles .bar { height: 8px; margin-top: 6px }
+.list > * { padding: 12px 0 } .list > * + * { border-top: 1px solid var(--line) } .list { gap: 0; padding-block: 8px } .list button.line { width: 100%; background: none; border-radius: 0; text-align: left; display: flex; gap: 12px; align-items: center; padding: 12px 0 } .list .grow { flex: 1; overflow-wrap: anywhere }
+.tick { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent); display: grid; place-items: center; flex: none } .done .tick { background: var(--go); border-color: transparent; color: var(--on) } .done .tick.pop { animation: pop .35s } @keyframes pop { 50% { transform: scale(1.25) } } .tick svg { width: 17px; height: 17px; stroke-width: 3; opacity: 0 } .done .tick svg { opacity: 1 } .done .grow, .done .amt { opacity: .6 }
+.amt { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap }
+#strip { position: relative; height: 54px } #strip i { position: absolute; bottom: 22px; width: 2px; height: 10px; background: color-mix(in srgb, var(--ink) 28%, transparent) } #strip b { position: absolute; bottom: 36px; width: 12px; height: 12px; margin-left: -5px; border-radius: 50%; background: var(--hot) } #strip b.ok { background: none; border: 2px solid color-mix(in srgb, var(--ink) 50%, transparent) } #strip i.now { height: 32px; width: 3px; background: var(--go) } #strip span { position: absolute; bottom: 0; transform: translateX(-50%) }
+.chart { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; height: 210px } .chart button { background: none; padding: 0; border-radius: 12px; height: 100%; display: grid; grid-template-rows: auto 1fr auto; gap: 6px; font-size: 13px } .chart .pill { position: relative; border-radius: 14px; overflow: hidden; background: var(--hatch) } .chart .pill i { position: absolute; inset: auto 0 0; border-radius: 14px; background: color-mix(in srgb, var(--go) 45%, var(--glass)); transition: height .6s } .chart [aria-current] .pill i { background: var(--go) } .chart .over i { background: var(--hot) !important } .chart .pill em { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--ink) }
+#line { display: block; width: 100%; height: 210px } #line text { font-size: 13px; fill: var(--mute) }
+#note { border-radius: 22px; background: var(--solid); box-shadow: inset 0 0 0 1px var(--line); padding: 14px 16px; display: grid; gap: 8px }
+nav { position: absolute; z-index: 4; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; gap: 2px; padding: 6px; border-radius: 99px; background: var(--solid); box-shadow: inset 0 0 0 1px var(--line), 0 18px 40px #0004 }
+nav button { background: none; color: var(--mute); padding: 0 14px; min-height: 50px; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px } nav span { display: none } nav [aria-pressed=true] { background: var(--btn); color: var(--on) } nav [aria-pressed=true] span { display: inline }
+#toast { position: absolute; z-index: 5; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--bg); border-radius: 99px; padding: 4px 6px 4px 18px; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 32px); min-height: 48px; animation: lit .2s } #toast button { background: color-mix(in srgb, var(--bg) 18%, transparent); padding: 6px 14px; min-height: 40px }
+#auth { border: 0; padding: 0; width: 100%; height: 100%; max-width: none; max-height: none; background: var(--bg); color: var(--ink) } #auth[open] { display: grid; place-items: center } #auth::before { content: ""; position: fixed; inset: 0; background: var(--sky) }
+#auth form { position: relative; width: min(420px, calc(100% - 32px)); margin: 24px 0 } #auth label { display: grid; gap: 6px; font-size: 14px }
+@media (min-width: 860px) { .page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px } .page > .wide { grid-column: 1/-1 } nav span { display: inline } }
+@media (max-width: 350px) { nav button { padding: 0 10px } }
+@media (prefers-reduced-motion: reduce) { *, :root { animation: none !important; transition: none !important } }
+</style>
+</head>
+<body>
+<div id="sky"></div>
+<div id="scroll">
+  <header>
+    <div class="row sp"><h1 id="title"></h1><div class="row"><button id="look" aria-label="Change the look"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.500-2.200-.6-1.500.3-2.800 2-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10zM7.500 12h.01M9.500 7.800h.01M14.500 7.800h.01"/></svg></button><button id="more" aria-label="Data and backup"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v11m-4-4 4 4 4-4M4 16v4h16v-4"/></svg></button></div></div>
+    <div class="row sp" id="months"><button class="round" id="prev" aria-label="Previous month">‹</button><select id="month" aria-label="Choose month"></select><button class="round" id="next" aria-label="Next month">›</button></div>
+    <div id="note" role="status" hidden></div>
+  </header>
+  <main>
+    <section class="page" id="t-now">
+      <div class="col">
+        <button id="dial" aria-label="Replay the dial"><svg viewBox="0 0 340 340" id="arc" aria-hidden="true"></svg>
+          <div id="face"><div class="chip" id="fcap"></div><div class="reel num" id="reel" role="img"></div><div class="sm mute" id="fof"></div><div class="mono mute" id="fresh"></div></div></button>
+        <div class="card trio lit" id="trio"></div>
+      </div>
+      <div class="col">
+        <form class="card" id="add">
+          <div class="row sp"><h2>Try a spend</h2><span class="sm mute">The dial shows what's left</span></div>
+          <div class="row"><button type="button" id="less" aria-label="50p less">−</button><input id="cost" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="£0.00" aria-label="Amount in pounds" style="text-align:center;font-size:24px"><button type="button" id="plus" aria-label="50p more">+</button></div>
+          <div id="rule" aria-hidden="true"><div id="tape"><div><div id="marks" class="mono"></div></div></div></div>
+          <div class="cats" id="cats" role="group" aria-label="Category"></div>
+          <button class="go" id="save" disabled>Add it</button>
+        </form>
+        <div class="card list" id="added"></div>
+        <div class="card" id="week"></div>
+      </div>
+    </section>
+    <section class="page" id="t-spend">
+      <div class="col"><div class="card lit" id="unsorted"></div><div class="tiles" id="tiles"></div><div class="card" id="left-out"></div></div>
+      <div class="col"><div class="card"><div class="row sp"><h2 id="txh"></h2><button id="txall">Show all</button></div><input id="find" type="search" placeholder="Search shops" aria-label="Search shops"><div class="list" id="tx" style="padding:0;display:grid"></div></div></div>
+    </section>
+    <section class="page" id="t-bills"><div class="card lit" id="bhead"></div><div class="card list" id="bills"></div></section>
+    <section class="page" id="t-debts"><div class="col" id="dhead"></div><div class="col" id="debts"></div></section>
+    <section class="page" id="t-trends">
+      <div class="card lit" id="check"></div>
+      <div class="col"><div class="card"><h2>Last 6 months</h2><div class="chart" id="chart"></div><p class="sm mute" id="chartsay"></p></div>
+      <div class="card"><h2 id="linesay"></h2><svg id="line" role="img" aria-label="Spending through the month, not counting bills"></svg><p class="sm mute" id="linekey"></p></div></div>
+      <div class="card list wide" id="shops"></div>
+    </section>
+    <section class="page" id="t-data">
+      <div class="card lit"><h2>Import from Emma</h2><p class="sm mute">Any date range is fine. Only the days in the file are replaced.</p><label class="file go">Choose export<input type="file" id="file" accept=".xlsx,.csv"></label></div>
+      <div class="card"><h2>Sync</h2><p class="sm mute" id="synced" role="status"></p><div class="row wrap"><button id="syncnow">Sync now</button><button id="out">Sign out</button></div></div>
+      <div class="card"><h2>Backup, or move data in</h2><p class="sm mute">Copy a backup from any version of this app and paste it here. It's added to what you have, so nothing already here is lost.</p><button id="copy">Copy backup</button><textarea id="paste" rows="4" placeholder="Paste a backup here" aria-label="Backup to add"></textarea><button id="restore">Add this backup</button></div>
+      <form class="card" id="limits"></form>
+      <div class="card list" id="rules"></div>
+    </section>
+  </main>
+</div>
+<nav id="nav" aria-label="Sections"></nav>
+<dialog id="looks" aria-labelledby="lookh"><h2 id="lookh">Choose a look</h2><div id="pick"></div><button class="go" id="lookok">Done</button></dialog>
+<dialog id="auth" aria-labelledby="authh"></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="../config.js"></script>
+
+<script>
+{
+// Nothing personal is in this file. Bills, debts and first limits come from the "plan" saved in your account.
+const BLANK = { Takeaways: 100, General: 100, Shopping: 100, Transport: 100, Groceries: 100, Bills: 100 };
+let limits = BLANK, BUDGET = 0; // set for the month on screen by useLimits()
+const groups = { "Eating Out": "Takeaways", General: "General", Shopping: "Shopping", Transport: "Transport", Groceries: "Groceries",
+  Bills: "Bills", Business: "Bills", "Personal Care": "Bills", Housing: "General" };
+// Emma categories that move money rather than spend it. Always listed on the page, never hidden.
+const NOT_SPENDING = /^(income|salary|transfers?|internal transfers?|excluded?|savings?|investments?)$/i;
+const style = {
+  Takeaways: ["var(--Takeaways)", "M6 3v7a3 3 0 0 0 6 0V3M9 3v18M17 21V3c-3 2-4 6-3 10h3"], General: ["var(--General)", "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"],
+  Shopping: ["var(--Shopping)", "M5 8h14l1 13H4zM9 8a3 3 0 0 1 6 0"], Transport: ["var(--Transport)", "M5 4h14v13H5zM5 11h14M8 17v3M16 17v3"],
+  Groceries: ["var(--Groceries)", "M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01"], Bills: ["var(--Bills)", "M4 5h16v16H4zM4 10h16M8 3v4M16 3v4"], Unsorted: ["var(--Unsorted)", "M12 17h.01M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2"] };
+
+/* the plan
+   limits { category: pounds }
+   bills  [{ name, day, from: first day it can be paid, find: text to look for in the export, since, until: months, cost: [[from month, pounds], ...] }]
+   debts  [{ id, name, what, owed, on: pay on, by: deadline, bill: also in Bills }]
+   debtDates [[date, heading], ...], debtSay, debtNote, pot { amount, from, until, name } */
+const plan = () => read("plan", {});
+const debts = () => plan().debts || [];
+function billsFor(month) {
+  return (plan().bills || []).filter(b => (!b.since || month >= b.since) && (!b.until || month <= b.until)).map(b => {
+    let find; try { find = new RegExp(b.find || "$^", "i"); } catch { find = /$^/; }
+    return [b.name, b.cost.filter(c => c[0] <= month).at(-1)?.[1] ?? b.cost[0][1], Math.min(b.day, lastDay(month)), find, b.from];
+  }).sort((a, b) => a[2] - b[2]);
+}
+
+/* helpers */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const pad = n => String(n).padStart(2, "0");
+const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const D = s => new Date(s + "T12:00:00");
+const plusDays = (s, n) => { const d = D(s); d.setDate(d.getDate() + n); return iso(d); };
+const gap = (a, b) => Math.round((D(b) - D(a)) / 864e5);
+const today = () => iso(new Date());
+const thisMonth = () => today().slice(0, 7);
+const shift = (m, n) => { const d = D(m + "-01"); d.setMonth(d.getMonth() + n); return iso(d).slice(0, 7); };
+const lastDay = m => gap(m + "-01", shift(m, 1) + "-01");
+const nice = (s, o) => D(s).toLocaleDateString("en-GB", o || { day: "numeric", month: "short" });
+const label = m => nice(m + "-01", { month: "long", year: "numeric" });
+const money = n => (n < -0.004 ? "-£" : "£") + Math.abs(n).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const round = n => Math.round(n * 100) / 100;
+const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+const icon = (p, c = "") => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" ${c}><path d="${p}"/></svg>`;
+const TICK = `<span class="tick">${icon("M5 13l5 5 9-11")}</span>`;
+
+/* storage: saved on this device first, under names that start with "budget:", then synced.
+   "months" is the oldest format and still loads. */
+const KEYS = ["months", "manual", "ticks", "tx", "rules", "refunds", "debts", "limits", "plan"], ALL = [...KEYS, "look"];
+const memory = {}, blank = k => k === "manual" ? [] : k === "look" ? "" : {};
+function mem(k, v) {
+  if (v === undefined) { try { return JSON.parse(localStorage.getItem("budget:" + k)); } catch { return null; } }
+  v === null ? localStorage.removeItem("budget:" + k) : localStorage.setItem("budget:" + k, JSON.stringify(v));
+}
+function read(k, empty) { return k in memory ? memory[k] : memory[k] = mem(k) || empty; }
+function write(k, v) {
+  const patch = diff(toDocs(k, read(k, blank(k))), toDocs(k, v)); memory[k] = v;
+  try { mem(k, v); queue(patch); return true; } catch { toast("This device wouldn't save that. Copy a backup."); return false; }
+}
+// Undo puts back only what the last write changed, so anything that synced in since is kept.
+function undo(k, was) {
+  const back = diff(toDocs(k, read(k, blank(k))), toDocs(k, was));
+  return () => write(k, fromDocs(k, apply(toDocs(k, read(k, blank(k))), back)));
+}
+
+/* the same data as documents, { path: { entry: value } }, so two devices can change different entries without a clash */
+const isO = v => !!v && typeof v === "object" && !Array.isArray(v);
+const sorted = v => Array.isArray(v) ? v.map(sorted) : isO(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sorted(v[k])])) : v;
+const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
+const PATH = /^(months|manual|ticks|rules|refunds|debts|limits|settings|plan|tx\/\d{4}-\d\d)$/;
+const keyOf = path => path.startsWith("tx/") ? "tx" : path === "settings" ? "look" : path;
+function toDocs(k, v) {
+  if (k === "tx") return Object.fromEntries(Object.entries(v).map(([m, rows]) => ["tx/" + m, Object.fromEntries(rows.map(t => [t.k, t]))]));
+  if (k === "manual") return { manual: Object.fromEntries(v.map(e => [e.id, e])) };
+  if (k === "look") return { settings: v ? { look: v } : {} };
+  return { [k]: v };
+}
+function fromDocs(k, docs) {
+  if (k === "tx") return Object.fromEntries(Object.entries(docs).map(([p, d]) => [p.slice(3), Object.values(d).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0)]).filter(x => x[1].length));
+  if (k === "manual") return Object.values(docs.manual || {}).sort((a, b) => a.id - b.id);
+  if (k === "look") return docs.settings?.look || "";
+  return docs[k] || {};
+}
+function diff(a, b) { // null means the entry was removed
+  const out = {};
+  for (const p of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    const x = a[p] || {}, y = b[p] || {}, d = {};
+    for (const e in y) if (!same(x[e], y[e])) d[e] = y[e];
+    for (const e in x) if (!Object.hasOwn(y, e)) d[e] = null;
+    if (Object.keys(d).length) out[p] = d;
+  }
+  return out;
+}
+function mix(a, b) { // merges the way the database does
+  if (!isO(a) || !isO(b)) return b;
+  const out = { ...a }; for (const k in b) out[k] = Object.hasOwn(a, k) ? mix(a[k], b[k]) : b[k]; return out;
+}
+const live = d => Object.fromEntries(Object.entries(d).filter(x => x[1] !== null));
+const apply = (docs, patch) => { const out = { ...docs }; for (const p in patch) out[p] = live(mix(out[p] || {}, patch[p])); return out; };
+
+/* limits: a change applies from the month you make it, so older months keep the limit they had */
+function limitsFor(m) {
+  const all = read("limits", {}), from = Object.keys(all).filter(k => k <= m).sort().at(-1);
+  return from ? { ...BLANK, ...plan().limits, ...all[from] } : { ...BLANK, ...plan().limits };
+}
+const total = l => round(Object.values(l).reduce((x, y) => x + y, 0));
+const pounds = n => "£" + n.toLocaleString("en-GB", { minimumFractionDigits: n % 1 ? 2 : 0 });
+
+/* sorting: tx rows are { k: key, d: date, a: cost (minus = money in), c: Emma category, w: shop } */
+function groupOf(c) {
+  const rules = read("rules", {});
+  return Object.hasOwn(rules, c) ? rules[c] : Object.hasOwn(groups, c) ? groups[c] : NOT_SPENDING.test(c) ? "Ignore" : "Unsorted";
+}
+const allTx = () => Object.values(read("tx", {})).flat();
+
+// Money in only counts as a refund when an earlier payment to the same shop covers it, or you say so.
+function refunds() {
+  const said = read("refunds", {}), open = {}, out = {};
+  for (const t of allTx().sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : b.a - a.a)) {
+    const who = t.w.toLowerCase();
+    if (t.a > 0) { if (who) (open[who] ||= []).push({ d: t.d, left: t.a, g: groupOf(t.c) }); continue; }
+    if (said[t.k] === false) continue;
+    const buys = (open[who] || []).filter(b => b.left > 0.004 && gap(b.d, t.d) <= 120).reverse();
+    const exact = buys.find(b => Math.abs(b.left + t.a) < 0.005);
+    const use = exact ? [exact] : buys;
+    if (use.reduce((x, b) => x + b.left, 0) + t.a > -0.005) {
+      let need = -t.a; out[t.k] = use[0].g;
+      for (const b of use) { const x = Math.min(need, b.left); b.left -= x; need -= x; }
+    } else if (said[t.k]) out[t.k] = groupOf(t.c) === "Ignore" ? "General" : groupOf(t.c);
+  }
+  return out;
+}
+
+function monthData(m) {
+  const rows = read("tx", {})[m], old = read("months", {})[m];
+  const data = { spent: { Unsorted: 0 }, rows: [], takeaways: [], paid: {}, moneyIn: [], unsorted: {}, ignored: {}, imported: !!(rows || old), detail: !!rows, typed: false, big: [] };
+  for (const g in limits) data.spent[g] = 0;
+  if (rows) {
+    const back = refunds(), net = {};
+    for (const t of rows) {
+      const g = t.a < 0 ? back[t.k] : groupOf(t.c);
+      for (const b of billsFor(m)) if (b[3].test(t.w)) net[b[0]] = (net[b[0]] || 0) + t.a;
+      if (!g) { if (groupOf(t.c) !== "Ignore") data.moneyIn.push(t); continue; }
+      if (g === "Ignore") { data.ignored[t.c] = (data.ignored[t.c] || 0) + t.a; continue; }
+      data.spent[g] += t.a;
+      if (g === "Unsorted") data.unsorted[t.c] = (data.unsorted[t.c] || 0) + t.a;
+      if (g === "Takeaways" && t.a > 0) data.takeaways.push({ date: t.d, cost: t.a });
+      data.rows.push({ ...t, g });
+    }
+    // a payment that was reversed nets to zero, so it does not count as paid
+    for (const n in net) data.paid[n] = net[n] > 0.01;
+  } else if (old) {
+    for (const g in limits) data.spent[g] = Number(old.spent?.[g]) || 0;
+    data.takeaways = (old.takeaways || []).slice(); data.paid = old.paid || {}; if (!old.takeaways) data.big = old.big || [];
+  }
+  for (const e of read("manual", [])) {
+    if (!e.date.startsWith(m)) continue;
+    data.typed = true; data.spent[e.group] += e.cost;
+    if (e.group === "Takeaways") data.takeaways.push(e);
+    data.rows.push({ k: "m" + e.id, d: e.date, a: e.cost, c: e.group, w: "Added by hand", g: e.group });
+  }
+  data.big = data.big.concat(data.takeaways.filter(t => t.cost > 10).map(t => money(t.cost)));
+  data.used = Object.values(data.spent).reduce((x, y) => x + y, 0);
+  data.known = data.imported || data.typed;
+  return data;
+}
+
+/* import */
+function amount(v) {
+  if (typeof v === "number") return v;
+  let s = String(v ?? "").replace(/[−–]/g, "-").replace(/[£,\s]|GBP/gi, "");
+  if (/^\(.*\)$/.test(s)) s = "-" + s.slice(1, -1);
+  return /^[+-]?\d*\.?\d+$/.test(s) ? Number(s) : NaN;
+}
+function dateOf(v) {
+  let y, m, d;
+  if (typeof v === "number") { const p = XLSX.SSF.parse_date_code(v); if (!p) return ""; ({ y, m, d } = p); }
+  else {
+    const s = String(v ?? "").trim(), a = s.match(/^(\d{4})-(\d\d)-(\d\d)/), b = s.match(/^(\d\d?)\/(\d\d?)\/(\d{4})/); // UK order
+    if (a) [, y, m, d] = a; else if (b) [, d, m, y] = b; else return "";
+  }
+  const out = y + "-" + pad(+m) + "-" + pad(+d);
+  return !isNaN(D(out)) && iso(D(out)) === out ? out : "";
+}
+function library() {
+  return self.XLSX ? Promise.resolve() : new Promise((ok, no) => {
+    const s = document.createElement("script"); s.src = "xlsx.full.min.js"; s.onload = ok; s.onerror = () => { s.remove(); no(new Error("The spreadsheet reader didn't load. Check your connection and try again.")); }; document.head.append(s);
+  });
+}
+async function parse(file) {
+  await library();
+  let table;
+  try { const book = XLSX.read(await file.arrayBuffer(), { raw: true }); table = XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], { raw: true, defval: "" }); }
+  catch { throw new Error("That file couldn't be read. Nothing changed."); }
+  const rows = [], seen = {}; let bad = 0;
+  for (const raw of table) {
+    const r = {}; for (const k in raw) r[k.trim().toLowerCase()] = raw[k];
+    if (!("date" in r && "amount" in r && "category" in r)) throw new Error("That file needs Date, Amount and Category columns. Nothing changed.");
+    if (r.date === "" && r.amount === "") continue;
+    const d = dateOf(r.date), a = amount(r.amount);
+    if (!d || isNaN(a)) { bad++; continue; }
+    const w = [...new Set([r.merchant, r.counterparty].map(x => String(x ?? "").trim()).filter(Boolean))].join(" · ");
+    const base = r.id ? "id" + r.id : d + "|" + a + "|" + w; seen[base] = (seen[base] || 0) + 1;
+    rows.push({ k: base + (seen[base] > 1 ? "#" + seen[base] : ""), d, a: round(-a), c: String(r.category).trim() || "No category", w });
+  }
+  if (!rows.length) throw new Error("No transactions found. Nothing changed.");
+  return { rows, bad };
+}
+function store({ rows, bad }, force) {
+  const tx = { ...read("tx", {}) }, old = read("months", {}), before = new Set(allTx().map(t => t.k)), fresh = new Set(rows.map(t => t.k));
+  const dates = rows.map(t => t.d).sort(), from = dates[0], to = dates.at(-1), held = [], added = [];
+  for (const m of new Set([...Object.keys(tx), ...dates.map(d => d.slice(0, 7))])) {
+    if (m < from.slice(0, 7) || m > to.slice(0, 7)) continue;
+    // months saved by the old version have totals only, so a part-month file can't be merged into them
+    const whole = from <= m + "-01" && (to >= m + "-" + pad(lastDay(m)) || m === thisMonth());
+    if (!tx[m] && old[m] && !whole && !force) { held.push(m); continue; }
+    const mine = rows.filter(t => t.d.startsWith(m)); added.push(...mine);
+    tx[m] = (tx[m] || []).filter(t => (t.d < from || t.d > to) && !fresh.has(t.k)).concat(mine).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
+  }
+  if (!write("tx", tx)) return;
+  // a quick add is dropped only for a new payment of the same amount in the same category
+  const fits = (t, e) => { const g = gap(e.date, t.d); return g >= -1 && g <= 2 && Math.abs(t.a - e.cost) < 0.005 && !before.has(t.k); };
+  const used = new Set(); let matched = 0, clash = 0;
+  write("manual", read("manual", []).filter(e => {
+    const hit = added.find(t => !used.has(t.k) && fits(t, e) && groupOf(t.c) === e.group);
+    if (hit) { used.add(hit.k); matched++; return false; }
+    if (added.some(t => !used.has(t.k) && fits(t, e))) clash++;
+    return true;
+  }));
+  const say = [added.length ? `Imported ${plural(added.length, "transaction")}, ${nice(from)} to ${nice(to)}.` : "Nothing imported yet."];
+  if (matched) say.push(`${plural(matched, "quick add")} matched and replaced.`);
+  if (clash) say.push(`${plural(clash, "quick add")} kept, but the same amount appears in another category. Check it isn't counted twice.`);
+  if (bad) say.push(`${plural(bad, "row")} skipped because the date or amount couldn't be read.`);
+  if (held.length) say.push(`${held.map(label).join(", ")} left as it was: this file covers only part of it, and the older import kept totals, not transactions. Export the whole month, or replace it.`);
+  note(say.join(" "), held.length ? () => store({ rows, bad }, true) : null);
+  if (added.length && !added.some(t => t.d.startsWith(view))) view = to.slice(0, 7);
+  const was = tab; if (added.length) tab = Object.keys(monthData(view).unsorted).length ? "spend" : "now";
+  draw(); if (tab !== was) { enter(0); if (tab === "now") replay(); }
+}
+function note(text, replace) {
+  $("note").hidden = !text; $("note").innerHTML = text ? `<span>${esc(text)}</span><div class="row wrap">${replace ? "<button id='force'>Replace anyway</button>" : ""}<button id="shut">Close</button></div>` : "";
+  if (replace) $("force").onclick = replace; if (text) $("shut").onclick = () => note("");
+}
+let toastTimer;
+function toast(text, undo) {
+  $("toast").innerHTML = `<span>${esc(text)}</span>` + (undo ? "<button>Undo</button>" : "<i style='width:10px'></i>"); $("toast").hidden = false;
+  if (undo) $("toast").querySelector("button").onclick = () => { undo(); $("toast").hidden = true; draw(); };
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").hidden = true, undo ? 6000 : 3200);
+}
+
+/* state */
+const TABS = [["now", "Now", "M12 21a9 9 0 1 1 9-9M12 12l5-5"], ["spend", "Spend", "M4 7h16M4 12h10M4 17h6"], ["bills", "Bills", style.Bills[1]], ["debts", "Debts", "M4 6l6 6 4-4 6 7M20 10v5h-5"], ["trends", "Trends", "M5 20v-7M12 20V4M19 20v-10"]];
+let tab = "now", view = thisMonth(), cat = "Takeaways", filter = "", openDebt = "", shown = 60;
+const cost = () => Math.max(0, round(Number($("cost").value) || 0));
+
+/* the dial: one arc per category, one tick per day */
+const R = 122, GAP = 1.2;
+let slots = [], arcs = {}, drawnLimits = "";
+function useLimits(m) {
+  limits = limitsFor(m); BUDGET = total(limits);
+  if (JSON.stringify(limits) === drawnLimits) return;
+  drawnLimits = JSON.stringify(limits); let at = 0;
+  slots = Object.entries(limits).map(([g, l]) => { const s = { g, at: at + GAP / 2, len: Math.max(l / BUDGET * 100 - GAP, 0) }; at += l / BUDGET * 100; return s; });
+  buildDial();
+}
+function buildDial() {
+  const ring = (s, cls, w, o, c) => `<circle ${cls} cx="170" cy="170" r="${R}" pathLength="100" stroke="${c}" stroke-width="${w}" opacity="${o}" stroke-dasharray="${cls ? 0 : s.len} 100" stroke-dashoffset="${-s.at}" transform="rotate(-90 170 170)"/>`;
+  $("arc").innerHTML = `<defs><radialGradient id="glass" cy=".1"><stop stop-color="var(--go)" stop-opacity=".34"/><stop offset=".75" stop-color="var(--glass)" stop-opacity=".72"/></radialGradient></defs><circle cx="170" cy="170" r="110" style="fill:url(#glass)" stroke="var(--ink)" stroke-opacity=".18"/>
+    <g id="spin"><circle cx="170" cy="170" r="103" stroke="var(--ink)" stroke-opacity=".34" stroke-width="3" stroke-dasharray="1 5.472"/><circle cx="170" cy="170" r="103" stroke="var(--go)" stroke-width="2.500" stroke-dasharray="70 577.200"/></g><g id="days"></g>` + `<g id="turn">` + slots.map(s => ring(s, "", 9, .2, style[s.g][0]) + ring(s, `class="halo" data-g="${s.g}"`, 20, .22, style[s.g][0]) + ring(s, `class="seg" data-g="${s.g}"`, 9, 1, style[s.g][0])).join("") + "</g>";
+  arcs = Object.fromEntries(slots.map(s => [s.g, [...document.querySelectorAll(`#arc [data-g=${s.g}]`)]]));
+}
+function drawDays() {
+  const n = lastDay(view), now = view === thisMonth() ? +today().slice(8) : view < thisMonth() ? 99 : 0; let h = "";
+  for (let i = 1; i <= n; i++) {
+    const a = (i - .5) / n * 2 * Math.PI, on = i === now, r1 = 137, r2 = on ? 164 : 149, p = r => (170 + r * Math.sin(a)).toFixed(1) + " " + (170 - r * Math.cos(a)).toFixed(1);
+    h += `<path d="M${p(r1)}L${p(r2)}" stroke="${on ? "var(--go)" : "var(--ink)"}" stroke-width="${on ? 4 : 2}" stroke-linecap="round" opacity="${on ? 1 : i < now ? .2 : .75}" style="animation-delay:${i * 16}ms"/>`;
+  }
+  if ($("days").dataset.for !== view + now + tab) { $("days").dataset.for = view + now + tab; $("days").innerHTML = h; }
+}
+/* motion: the reels and arcs share one clock. A play spins up to the full limit, then drains to what's left; anything else rolls there from where it is. */
+const calm = matchMedia("(prefers-reduced-motion: reduce)"), quart = t => t < .5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2;
+const dial = { to: 0, toArc: {}, now: 0, arc: {}, blank: true, play: null, raf: 0, last: 0 };
+$("reel").innerHTML = `<span class="z">-</span><span>£</span>` + [6, 5, 4, 3, 2].map(i => `<span data-i="${i}"><b></b></span>` + (i === 5 ? "<span id='comma'>,</span>" : "")).join("") + `<span class="dim" id="dot">.</span>` + [1, 0].map(i => `<span class="dim" data-i="${i}"><b></b></span>`).join("") + `<span id="dash">–</span>`;
+const wheels = [...$("reel").querySelectorAll("[data-i]")].map(el => { const b = el.firstChild; b.innerHTML = [..."01234567890"].map(x => `<i>${x}</i>`).join(""); return { el, b, i: +el.dataset.i }; });
+function paint() {
+  const x = Math.abs(dial.now) * 100, near = Math.abs(x - Math.round(x)) < 1e-6 ? Math.round(x) : x, blank = dial.blank;
+  $("reel").firstChild.className = !blank && dial.now < -.004 ? "" : "z"; $("comma").className = !blank && near >= 1e5 ? "" : "z"; $("dot").className = blank ? "z" : "dim"; $("dash").className = blank ? "" : "z";
+  for (const { el, b, i } of wheels) {
+    // a wheel turns only while the one below it passes from 9 to 0, like a real counter
+    const unit = 10 ** i, at = i ? Math.floor(near / unit) % 10 + Math.max(0, near % unit - (unit - 1)) : near % 10;
+    el.classList.toggle("z", blank || i > 2 && near < unit); b.style.transform = `translateY(${-at * 1.1}em)`;
+  }
+  for (const s of slots) for (const c of arcs[s.g]) c.setAttribute("stroke-dasharray", (dial.arc[s.g] || 0).toFixed(2) + " 100");
+}
+function frame(t) {
+  const dt = Math.min(t - (dial.last || t), 60), p = dial.play; dial.last = t; let busy = true;
+  if (p) {
+    p.t0 ??= t; const up = p.up ? Math.min((t - p.t0) / p.up, 1) : 1, down = Math.min(Math.max(t - p.t0 - p.up, 0) / p.down, 1), a = 1 - (1 - up) ** 3, z = quart(down);
+    dial.now = up < 1 ? BUDGET * a : BUDGET + (dial.to - BUDGET) * z;
+    for (const s of slots) dial.arc[s.g] = up < 1 ? s.len * a : s.len + ((dial.toArc[s.g] || 0) - s.len) * z;
+    $("turn").setAttribute("transform", p.up && up < 1 ? `rotate(${a * 360} 170 170)` : "");
+    if (down === 1) dial.play = null;
+  } else {
+    const k = 1 - Math.exp(-dt / 85); busy = false;
+    const roll = (from, to, eps) => { if (Math.abs(to - from) < eps) return to; busy = true; return from + (to - from) * k; };
+    dial.now = roll(dial.now, dial.to, .004); for (const s of slots) dial.arc[s.g] = roll(dial.arc[s.g] || 0, dial.toArc[s.g] || 0, .02);
+  }
+  paint(); dial.raf = busy ? requestAnimationFrame(frame) : 0; if (!busy) dial.last = 0;
+}
+function aim(value, data, blank) {
+  dial.to = round(value); dial.blank = blank;
+  for (const s of slots) { const left = limits[s.g] - data.spent[s.g] - (s.g === cat && view === thisMonth() ? cost() : 0); dial.toArc[s.g] = blank || !limits[s.g] ? 0 : s.len * Math.min(Math.max(left / limits[s.g], 0), 1); }
+  $("reel").setAttribute("aria-label", blank ? "£–" : money(value));
+  if (calm.matches) { cancelAnimationFrame(dial.raf); dial.raf = 0; dial.play = null; dial.now = dial.to; dial.arc = { ...dial.toArc }; $("turn").removeAttribute("transform"); return paint(); }
+  if (!dial.raf) { dial.last = 0; dial.raf = requestAnimationFrame(frame); }
+}
+function replay(quick) { if (calm.matches) return; dial.play = quick === true ? { up: 0, down: 1100 } : { up: 900, down: 1500 }; if (!dial.raf) { dial.last = 0; dial.raf = requestAnimationFrame(frame); } }
+
+/* tab changes: the page slides in, bars fill, big figures count up and the line draws itself */
+function enter(dir) {
+  if (calm.matches) return; const page = $("t-" + tab), ease = "cubic-bezier(.2, .8, .3, 1)";
+  if (dir) page.animate([{ transform: `translateX(${dir * 60}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 280, easing: ease });
+  page.querySelectorAll(".bar i").forEach((b, i) => b.animate([{ width: 0 }, { width: b.style.width }], { duration: 900, delay: Math.min(i, 12) * 45, easing: ease, fill: "backwards" }));
+  page.querySelectorAll(".pill i").forEach((b, i) => b.animate([{ height: 0 }, { height: b.style.height }], { duration: 900, delay: i * 70, easing: "cubic-bezier(.2, 1.1, .4, 1)", fill: "backwards" }));
+  page.querySelectorAll("#strip b").forEach((b, i) => b.animate([{ transform: "scale(0)" }, { transform: "scale(1.35)", offset: .7 }, { transform: "none" }], { duration: 420, delay: 150 + i * 70, fill: "backwards" }));
+  page.querySelectorAll("#line .draw").forEach(l => l.animate([{ strokeDasharray: "1 1", strokeDashoffset: 1 }, { strokeDasharray: "1 1", strokeDashoffset: 0 }], { duration: 1300, easing: "ease-in-out" }));
+  page.querySelectorAll(".num").forEach(el => {
+    const text = el.textContent; if (el.closest("#reel") || el.children.length || !/^-?£[\d,]+(\.\d\d)?$/.test(text)) return;
+    const to = Number(text.replace(/[£,]/g, "")), show = /\./.test(text) ? money : v => pounds(Math.round(v)); let t0; el.setAttribute("aria-label", text);
+    const step = t => { t0 ??= t; const k = Math.min((t - t0) / 900, 1); if (!el.isConnected) return; el.textContent = k < 1 ? show(to * quart(k)) : text; if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+  });
+}
+function go(to) {
+  const order = TABS.map(t => t[0]), from = order.indexOf(tab), next = order.indexOf(to), same = to === tab;
+  tab = to; filter = ""; shown = 60; draw(); $("scroll").scrollTop = 0; if (same) return tab === "now" && replay();
+  enter(from < 0 || next < 0 ? 0 : Math.sign(next - from)); if (tab === "now") replay(true);
+}
+
+function drawDial() {
+  const data = monthData(view), current = view === thisMonth(), upcoming = view > thisMonth(), x = current ? cost() : 0, left = BUDGET - data.used - x, empty = !data.known && !upcoming && !x;
+  $("fcap").textContent = x ? "After " + money(x) : upcoming ? "Next month" : current ? "Left this month" : "How it ended";
+  aim(left, data, !data.known && !upcoming && !x); $("reel").style.color = left < 0 ? "var(--hot)" : "";
+  $("fof").textContent = empty || !data.known && !upcoming ? "No data yet" : (left < 0 ? "over " : "of ") + money(BUDGET);
+  const last = allTx().reduce((x, t) => t.d > x ? t.d : x, "");
+  $("fresh").textContent = !current ? "" : data.detail && last ? "data to " + nice(last) : data.imported ? "older import" : data.typed ? "quick adds only" : "import to start";
+}
+
+function drawNow(data) {
+  const current = view === thisMonth(), n = lastDay(view), days = n - +today().slice(8) + 1, free = BUDGET - limits.Bills, spent = data.used - data.spent.Bills + Math.max(data.spent.Bills - limits.Bills, 0);
+  drawDays(); drawDial();
+  const cell = (v, t, c = "") => `<div><span class="num ${c}">${v}</span><span class="sm mute">${t}</span></div>`;
+  // pace runs to the last day we have data for, not to today
+  const seen = data.rows.reduce((x, t) => t.d > x && t.d <= today() ? t.d : x, ""), through = seen ? +seen.slice(8) : 0, end = free - spent / through * n;
+  $("trio").innerHTML = !data.known ? cell("–", "a day") + cell(current ? days : n, current ? "days left" : "days") + cell("–", "at this pace")
+    : current ? cell(money(Math.max(free - spent, 0) / days), "a day, bills aside") + cell(days, days === 1 ? "day left" : "days left") + (through >= 5 && data.detail ? cell(money(Math.abs(end)), end < 0 ? "over, at this pace" : "spare, at this pace", end < 0 ? "hot" : "") : cell("–", "pace needs 5 days"))
+    : cell(money(data.used), "spent") + cell(money(data.used / n), "a day") + cell(data.big.length, "takeaways over £10");
+  $("add").hidden = !current;
+  const typed = read("manual", []).filter(e => e.date.startsWith(view));
+  $("added").hidden = !typed.length;
+  $("added").innerHTML = `<h2>Added by hand</h2>` + typed.map(e => `<button type="button" class="line" data-del="${esc(e.id)}"><span style="color:${style[e.group][0]}">${icon(style[e.group][1])}</span><span class="grow">${e.group}<br><span class="sm mute">${nice(e.date)}, tap to remove</span></span><span class="amt">${money(e.cost)}</span></button>`).join("");
+  $("week").hidden = !current; if (!current) return;
+  const monday = plusDays(today(), -((D(today()).getDay() + 6) % 7)), all = [...new Set([monday.slice(0, 7), view])].flatMap(m => monthData(m).takeaways), week = all.filter(t => t.date >= monday && t.date <= today());
+  const pot = Math.max(limits.Takeaways - data.spent.Takeaways, 0), sum = week.reduce((x, t) => x + t.cost, 0);
+  $("week").innerHTML = `<div class="row"><span style="color:${week.length || !pot ? "var(--hot)" : "var(--go)"}">${icon(style.Takeaways[1])}</span><h2>${week.length ? "This week's takeaway is used" : !pot ? "The takeaway pot is empty" : data.known ? "This week's takeaway is free" : "No takeaway data yet"}</h2></div><p class="sm mute">${week.length ? plural(week.length, "takeaway") + " so far, " + money(sum) + ". " : pot ? "Up to " + money(Math.min(10, pot)) + ". " : ""}${money(pot)} left in the pot.</p>` + (data.big.length ? `<p class="sm hot">Over £10 this month: ${data.big.map(esc).join(", ")}</p>` : "");
+}
+
+const sorter = c => `<select data-rule="${esc(c)}" aria-label="Where ${esc(c)} goes"><option value="">Choose</option>${[...Object.keys(limits), "Ignore"].map(g => `<option ${groupOf(c) === g ? "selected" : ""} value="${g}">${g === "Ignore" ? "Don't count" : g}</option>`).join("")}</select>`;
+function drawSpend(data) {
+  const cats = Object.entries(data.unsorted), ign = Object.entries(data.ignored);
+  $("unsorted").hidden = !cats.length;
+  $("unsorted").innerHTML = `<h2>${money(data.spent.Unsorted)} needs a home</h2><p class="sm mute">It already comes off what's left. Pick where each Emma category belongs and I'll remember.</p>` + cats.map(([c, v]) => `<div class="row sp"><span><b>${esc(c)}</b><br><span class="sm mute">${money(v)}</span></span>${sorter(c)}</div>`).join("");
+  $("tiles").innerHTML = Object.keys(limits).map(g => { const left = limits[g] - data.spent[g]; return `<button type="button" data-filter="${g}" aria-pressed="${filter === g}" style="--c:${style[g][0]}"><span class="row">${icon(style[g][1])}<b class="sm">${g}</b></span><span class="num ${left < 0 ? "hot" : ""}">${data.known ? money(Math.abs(left)) : "–"}</span><span class="sm mute">${left < 0 ? "over your" : "left of"} ${pounds(limits[g])}</span><span class="bar"><i style="width:${data.known ? Math.min(Math.max(left / (limits[g] || 1), 0), 1) * 100 : 0}%"></i></span></button>`; }).join("");
+  $("left-out").hidden = !data.moneyIn.length && !ign.length;
+  $("left-out").innerHTML = `<h2>Not counted</h2>` + data.moneyIn.map(t => `<div class="row sp"><span>${esc(t.w || t.c)}<br><span class="sm mute">${money(-t.a)} in, ${nice(t.d)}</span></span><button type="button" data-refund="${esc(t.k)}">It's a refund</button></div>`).join("") + ign.map(([c, v]) => `<div class="row sp"><span>${esc(c)}<br><span class="sm mute">${money(Math.abs(v))} ${v < 0 ? "in" : "out"}</span></span>${sorter(c)}</div>`).join("");
+  const q = $("find").value.trim().toLowerCase(), rows = data.rows.filter(t => (!filter || t.g === filter) && (!q || (t.w + " " + t.c).toLowerCase().includes(q))).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
+  $("txh").textContent = (filter || "All spending") + (rows.length ? ", " + money(rows.reduce((x, t) => x + t.a, 0)) : ""); $("txall").hidden = !filter;
+  $("tx").innerHTML = rows.slice(0, shown).map(t => `<div class="row"><span style="color:${style[t.g][0]}">${icon(style[t.g][1])}</span><span class="grow">${esc(t.w || t.c)}<br><span class="sm mute">${nice(t.d)}, ${esc(t.c)}${t.a < 0 ? ", refund" : ""}</span></span><span class="amt">${money(t.a)}</span>${t.a < 0 ? `<button type="button" data-norefund="${esc(t.k)}" aria-label="Not a refund">✕</button>` : ""}</div>`).join("") + (rows.length > shown ? `<button type="button" id="moretx">Show ${rows.length - shown} more</button>` : "")
+    || `<p class="mute sm">${q || filter ? "Nothing matches." : data.imported && !data.detail ? "This month came from the older import, which kept totals only. Import it again to see each payment." : "No spending yet. Import from Emma or add a spend on Now."}</p>`;
+}
+
+function drawBills(data) {
+  const ticks = read("ticks", {}), n = lastDay(view), day = view === thisMonth() ? +today().slice(8) : view < thisMonth() ? 99 : 0; let due = 0, total = 0, next;
+  const list = billsFor(view).map(b => { const k = view + " " + b[0], done = k in ticks ? ticks[k] : !!data.paid[b[0]]; total += b[1]; if (!done) { due += b[1]; if (!next && b[2] >= day) next = b; } return { k, done, name: b[0], cost: b[1], day: b[2], from: b[4] }; });
+  let strip = ""; for (let i = 1; i <= n; i++) strip += `<i class="${i === day ? "now" : ""}" style="left:${(i - .5) / n * 100}%"></i>`;
+  strip += list.filter(b => b.from && !b.done).map(b => `<em style="position:absolute;bottom:41px;height:2px;background:var(--hot);opacity:.5;left:${(b.from - .5) / n * 100}%;width:${(b.day - b.from) / n * 100}%"></em>`).join("");
+  strip += list.map(b => `<b class="${b.done ? "ok" : ""}" style="left:${(b.day - .5) / n * 100}%"></b>`).join("") + [1, 10, 20, n].map(i => `<span class="mono mute" style="left:${(i - .5) / n * 100}%">${i}</span>`).join("");
+  const wait = next && day && day < 99 ? next[2] - day : null;
+  $("bhead").innerHTML = `<div><p class="num big">${money(due)}</p><p class="mute">${due ? "still to pay, or not ticked" : list.length ? "All paid" : "No bills this month"}</p></div><div id="strip" aria-hidden="true">${strip}</div>` + (next && day < 99 ? `<p>Next: <b>${esc(next[0])}</b>, ${money(next[1])} ${wait === null ? "on " + nice(view + "-" + pad(next[2])) : wait === 0 ? "today" : wait === 1 ? "tomorrow" : "in " + wait + " days"}</p>` : "") + (total > limits.Bills ? `<p class="hot sm">These come to ${money(total)}, over your ${money(limits.Bills)} bills budget.</p>` : "");
+  $("bills").innerHTML = list.map(b => `<button type="button" class="line ${b.done ? "done" : ""}" data-bill="${esc(b.k)}" aria-pressed="${b.done}">${TICK}<span class="grow">${esc(b.name)}<br><span class="sm ${!b.done && b.day < day ? "hot" : "mute"}">${!b.done && b.day < day ? "Was due" : b.from ? "Direct debit" : "Due"} ${nice(view + "-" + pad(b.day))}${b.from && !b.done && b.day >= day ? (day >= b.from && day < 99 ? ", can be paid now" : ", can be paid from " + nice(view + "-" + pad(b.from))) : ""}</span></span><span class="amt">${money(b.cost)}</span></button>`).join("") + `<p class="sm mute">Ticks don't change what's left. An import ticks bills it can see.</p>`;
+  if (!list.length) $("bills").innerHTML = `<p class="mute">No bills listed. They appear here once they're in your account's plan.</p>`;
+}
+
+function drawDebts() {
+  const debts = plan().debts || [], paid = read("debts", {}), of = d => Math.min(paid[d.id] || 0, d.owed), owed = debts.reduce((x, d) => x + d.owed, 0), gone = debts.reduce((x, d) => x + of(d), 0), t = today();
+  if (!debts.length) { $("dhead").innerHTML = `<div class="card lit"><h2>No debts listed</h2><p class="sm mute">They appear here once they're in your account's plan.</p></div>`; $("debts").innerHTML = ""; return; }
+  const open = debts.filter(d => of(d) < d.owed - .004), soon = open.slice().sort((a, b) => a.by < b.by ? -1 : a.by > b.by ? 1 : 0)[0], n = soon ? gap(t, soon.by) : 0;
+  $("dhead").innerHTML = `<div class="card lit"><div><p class="num big">${money(owed - gone)}</p><p class="mute">${open.length ? esc(plan().debtSay || "still to clear") : "All cleared"}</p></div><div class="bar"><i style="width:${gone / owed * 100}%"></i></div><div class="row sp sm mute"><span>${money(gone)} paid</span><span>${debts.length - open.length} of ${debts.length} cleared</span></div>` +
+    (soon ? `<p>${n < 0 ? "<b class='hot'>Deadline passed</b>" : n === 0 ? "<b class='hot'>Due today</b>" : `<b>${plural(n, "day")}</b> to the next deadline`}: ${esc(soon.name)}</p>` : "") + `</div><p class="sm mute" style="padding:0 6px">Kept apart from your monthly budget. ${esc(plan().debtNote || "")}</p>`;
+  $("debts").innerHTML = [...new Set(debts.map(d => d.on))].sort().map(on => [on, (plan().debtDates || []).find(x => x[0] === on)?.[1] || nice(on)]).map(([on, name]) => {
+    const set = debts.filter(d => d.on === on);
+    return `<div class="card list"><div class="row sp"><h2>${esc(name)}<br><span class="sm mute" style="font-weight:500">Pay on ${nice(on)}</span></h2><span class="num" style="font-size:26px">${money(set.reduce((x, d) => x + d.owed - of(d), 0))}</span></div>` + set.map(d => {
+      const rest = d.owed - of(d), done = rest < .005, k = gap(t, d.by), isOpen = openDebt === d.id;
+      return `<div class="${done ? "done" : ""}" style="padding:0"><button type="button" class="line" data-debt="${esc(d.id)}" aria-expanded="${isOpen}">${TICK}<span class="grow">${esc(d.name)}<br><span class="sm ${!done && k <= 7 ? "hot" : "mute"}">${done ? "Cleared" : (k < 0 ? "Was due " : "By ") + nice(d.by)}</span>${d.bill ? `<span class="sm mute"> · also in Bills</span>` : ""}</span><span class="amt">${money(done ? d.owed : rest)}</span></button>` +
+        (isOpen ? `<form class="col" data-pay="${esc(d.id)}" style="padding:0 0 16px"><p class="sm mute">${esc(d.what)}</p><div class="row"><input id="pay-${esc(d.id)}" type="number" step="0.01" min="0" max="${d.owed}" inputmode="decimal" value="${of(d) || ""}" placeholder="Paid so far" aria-label="Paid so far on ${esc(d.name)}"><button>Save</button></div><button type="button" data-full="${esc(d.id)}">${done ? "Mark as unpaid" : "Paid in full"}</button></form>` : "") + "</div>";
+    }).join("") + "</div>";
+  }).join("");
+}
+
+function drawTrends(data) {
+  const months = [-5, -4, -3, -2, -1, 0].map(i => shift(view, i)), sums = months.map(m => { const d = monthData(m); return d.known ? d.used : null; }), caps = months.map(m => total(limitsFor(m))), over = sums.filter((x, i) => x !== null && x > caps[i]).length, top = Math.max(...caps.map(c => c * 1.15), ...sums.map(x => x || 0)), known = sums.filter(x => x !== null);
+  $("chart").innerHTML = months.map((m, i) => `<button type="button" data-month="${m}" ${m === view ? "aria-current='true'" : ""}><span>${sums[i] === null ? "–" : "£" + Math.round(sums[i])}</span><span class="pill ${sums[i] > caps[i] ? "over" : ""}"><i style="height:${Math.max(sums[i] || 0, 0) / top * 100}%"></i><em style="bottom:${caps[i] / top * 100}%"></em></span><span>${nice(m + "-01", { month: "short" })}</span></button>`).join("");
+  $("chartsay").textContent = known.length ? `Dashed line: that month's limit. ${over} of ${plural(known.length, "month")} went over.` : `Dashed line: your ${pounds(BUDGET)} limit. Import from Emma to fill this in.`;
+  drawCheck(); drawLine(data);
+  const shops = {}; for (const t of data.rows) if (t.w && t.w !== "Added by hand" && t.g !== "Bills") shops[t.w] = (shops[t.w] || 0) + t.a;
+  const best = Object.entries(shops).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  $("shops").hidden = !best.length;
+  $("shops").innerHTML = `<h2>Where it went, bills aside</h2>` + best.map(([w, v]) => `<div class="col" style="gap:6px"><div class="row sp"><span>${esc(w)}</span><span class="amt">${money(v)}</span></div><div class="bar"><i style="width:${v / best[0][1] * 100}%"></i></div></div>`).join("");
+}
+// a month whose import starts late or stops early would drag the average down
+function wholeMonth(m) {
+  if (!read("tx", {})[m]) return !!read("months", {})[m];
+  const days = allTx().map(t => t.d).sort();
+  return days[0] <= m + "-05" && days.at(-1) >= m + "-" + pad(lastDay(m) - 4);
+}
+function drawCheck() {
+  const now = thisMonth(), cap = limitsFor(now), sum = total(cap), full = [-6, -5, -4, -3, -2, -1].map(i => shift(now, i)).filter(wholeMonth), box = $("check");
+  if (!full.length) { box.innerHTML = `<h2>Is ${pounds(sum)} holding up?</h2><p class="sm mute">I need at least one finished month from Emma to tell you.</p><button type="button" data-go="data">Import or change limits</button>`; return; }
+  const all = full.map(monthData), mean = all.reduce((x, d) => x + d.used, 0) / all.length, over = full.filter((m, i) => all[i].used > sum).length;
+  const by = [...Object.keys(cap), "Unsorted"].map(g => ({ g, avg: all.reduce((x, d) => x + d.spent[g], 0) / all.length, cap: cap[g] || 0 })).filter(x => x.g !== "Unsorted" || x.avg > .5), top = Math.max(...by.map(x => Math.max(x.avg, x.cap)), 1);
+  const pot = plan().pot, ends = pot && plusDays(pot.from, Math.round(pot.amount / Math.max(mean, 1) * 30.4));
+  box.innerHTML = `<div><h2>${mean > sum ? `No, ${pounds(sum)} isn't holding` : over ? `${pounds(sum)} holds on average, not every month` : `Yes, ${pounds(sum)} is holding up`}</h2><p class="sm mute">${full.length > 1 ? "Last " + full.length + " finished months" : "Your last finished month"} against today's limits. ${over} went over.</p></div>
+    <div><span class="num big">${money(mean)}</span> <span class="mute">a month on average</span></div>` +
+    by.map(x => `<div class="col" style="gap:6px;--c:${style[x.g][0]}"><div class="row sp sm"><span>${x.g}</span><span class="${x.avg > x.cap ? "hot" : "mute"}">${money(x.avg)} ${x.g === "Unsorted" ? "with no category" : "of " + pounds(x.cap)}</span></div><div class="bar" style="position:relative"><i style="width:${Math.max(x.avg, 0) / top * 100}%"></i><em style="position:absolute;top:0;bottom:0;width:2px;background:var(--ink);left:calc(${x.cap / top * 100}% - 2px)"></em></div></div>`).join("") +
+    (pot && now < pot.until && mean > 0 ? `<p class="sm">At this average, ${esc(pot.name)} would last until about <b>${nice(ends, { month: "long", year: "numeric" })}</b> with no other income.</p>` : "") + `<button type="button" data-go="data">Change limits</button>`;
+}
+function drawLine(data) {
+  const svg = $("line"), W = svg.clientWidth, H = 210; if (!W) return;
+  const free = BUDGET - limits.Bills, n = lastDay(view), stop = view === thisMonth() ? +today().slice(8) : view < thisMonth() ? n : 0, sum = Array(n + 1).fill(0);
+  svg.setAttribute("hidden", ""); $("linekey").textContent = "";
+  if (!data.detail && !data.typed || data.imported && !data.detail) { $("linesay").textContent = "Day by day"; $("linekey").textContent = "Import this month from Emma to see spending build up day by day."; return; }
+  svg.removeAttribute("hidden");
+  for (const t of data.rows) if (t.g !== "Bills") sum[+t.d.slice(8)] += t.a; for (let i = 1; i <= n; i++) sum[i] += sum[i - 1];
+  const top = Math.max(free * 1.15, ...sum), x = i => 6 + i / n * (W - 12), y = v => H - 26 - Math.max(v, 0) / top * (H - 50), pts = sum.slice(0, stop + 1).map((v, i) => x(i).toFixed(1) + " " + y(v).toFixed(1)), ideal = free * stop / n, d = sum[stop] - ideal;
+  $("linesay").textContent = view < thisMonth() ? (sum[n] > free ? money(sum[n] - free) + " over" : money(free - sum[n]) + " under") + " the everyday limit" : money(Math.abs(d)) + (d > 0 ? " ahead of" : " below") + " an even pace";
+  svg.innerHTML = `<path d="M${x(0)} ${y(free)}H${x(n)}" stroke="var(--ink)" stroke-dasharray="3 5"/><text x="${x(0)}" y="${y(free) - 8}">${pounds(free)} everyday limit</text><path d="M${x(0)} ${y(0)}L${x(n)} ${y(free)}" stroke="var(--ink)" stroke-opacity=".35"/><path d="M${pts.join("L")}V${y(0)}H${x(0)}Z" fill="var(--go)" opacity=".18"/><path class="draw" pathLength="1" d="M${pts.join("L")}" fill="none" stroke="var(--go)" stroke-width="3" stroke-linejoin="round"/><circle cx="${x(stop)}" cy="${y(sum[stop])}" r="5" fill="var(--go)"/><circle class="ping" cx="${x(stop)}" cy="${y(sum[stop])}" r="5"/><text x="${x(0)}" y="${H - 4}">1</text><text x="${x(n)}" y="${H - 4}" text-anchor="end">${n}</text>`;
+  $("linekey").textContent = "Thin line: spending evenly to the end of the month. Bills aren't in this chart.";
+}
+
+function drawData() {
+  sayState();
+  const cap = limitsFor(thisMonth());
+  $("limits").innerHTML = `<div class="row sp"><h2>Monthly limits</h2><span class="num" style="font-size:28px" id="limsum">${pounds(total(cap))}</span></div><p class="sm mute">Changes start this month. Earlier months keep the limit they had.</p><div class="tiles">` + Object.keys(cap).map(g => `<label class="sm">${g}<input id="lim-${g}" data-lim="${g}" type="number" min="0" step="0.01" inputmode="decimal" value="${cap[g]}" required></label>`).join("") + `</div><button class="go">Save limits</button>`;
+  const cats = [...new Set([...allTx().map(t => t.c), ...Object.keys(read("rules", {}))])].sort(); $("rules").hidden = !cats.length;
+  $("rules").innerHTML = `<h2>Where Emma's categories go</h2>` + cats.map(c => `<div class="row sp"><span>${esc(c)}</span>${sorter(c)}</div>`).join("");
+}
+
+function menu() {
+  // next month opens on the last day of this one, as before
+  const now = thisMonth(), newest = +today().slice(8) === lastDay(now) ? shift(now, 1) : now;
+  const have = [...Object.keys(read("months", {})), ...Object.keys(read("tx", {})), view].sort(), first = have[0] < shift(now, -11) ? have[0] : shift(now, -11), last = view > newest ? view : newest;
+  let html = ""; for (let m = last; m >= first; m = shift(m, -1)) html += `<option value="${m}">${label(m)}</option>`;
+  $("month").innerHTML = html; $("month").value = view; $("prev").disabled = view <= first; $("next").disabled = view >= newest;
+}
+function draw() {
+  useLimits(view); const data = monthData(view); document.documentElement.dataset.tab = tab; menu();
+  for (const t of ["now", "spend", "bills", "debts", "trends", "data"]) $("t-" + t).hidden = t !== tab;
+  $("title").textContent = { now: "Budget", spend: "Spending", bills: "Bills", debts: "Debts", trends: "Trends", data: "Your data" }[tab]; $("months").hidden = tab === "debts" || tab === "data";
+  $("more").setAttribute("aria-pressed", tab === "data");
+  const un = Object.keys(data.unsorted).length;
+  $("nav").innerHTML = TABS.map(([k, n, p]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}" aria-label="${n}${k === "spend" && un ? ", needs sorting" : ""}">${icon(p)}<span>${n}</span>${k === "spend" && un && tab !== k ? "<i style='width:8px;height:8px;border-radius:9px;background:var(--hot);margin:-14px 0 0 -10px'></i>" : ""}</button>`).join("");
+  $("cats").innerHTML = Object.keys(limits).map(g => `<button type="button" data-cat="${g}" aria-pressed="${g === cat}" style="--c:${style[g][0]}"><span style="color:${style[g][0]}">${icon(style[g][1])}</span>${g}</button>`).join("");
+  ({ now: drawNow, spend: drawSpend, bills: drawBills, debts: drawDebts, trends: drawTrends, data: drawData })[tab](data);
+}
+
+/* looks: name, font, swatch background, swatch text, browser bar colour */
+const LOOKS = { aurora: ["Aurora", "Space Grotesk", "radial-gradient(90% 130% at 70% 0, #0f7a70, #07100f 80%)", "#f4f7f7", "#0a3a3a"], sky: ["Sky", "Urbanist", "linear-gradient(#b3cbd8, #f4f3f1)", "#0c0f11", "#b3cbd8"], paper: ["Paper", "Plus Jakarta Sans", "#fff", "#0c0f11", "#e9e9ec"],
+  ember: ["Ember", "Space Grotesk", "radial-gradient(120% 100% at 60% 0, #8c1c13, #0b0708)", "#fff", "#64130b"], neon: ["Neon", "Inter", "radial-gradient(120% 110% at 0 0, #4527ab, #0a0818 70%)", "#f4f2ff", "#2a1a6b"] };
+function setLook(k) {
+  if (!Object.hasOwn(LOOKS, k)) k = "aurora";
+  document.documentElement.dataset.look = k; document.querySelector("meta[name=theme-color]").content = LOOKS[k][4];
+  $("pick").innerHTML = Object.entries(LOOKS).map(([id, l]) => `<button type="button" data-look="${id}" aria-pressed="${id === k}" style="background:${l[2]};color:${l[3]};font-family:'${l[1]}',sans-serif"><b>£${BUDGET || 100}.00</b>${l[0]}</button>`).join("");
+}
+$("look").onclick = () => { setLook(document.documentElement.dataset.look); $("looks").showModal(); };
+$("lookok").onclick = () => $("looks").close(); $("looks").addEventListener("click", e => { if (e.target === $("looks")) $("looks").close(); });
+
+/* events */
+document.body.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; const s = b.dataset;
+  if (s.look) { write("look", s.look); setLook(s.look); $("pick").querySelector("[aria-pressed=true]").focus(); }
+  else if (s.go) { tab = s.go; draw(); $(s.go === "data" ? "limits" : "scroll").scrollIntoView({ block: "center" }); }
+  else if (s.tab) go(s.tab);
+  else if (s.cat) { cat = s.cat; document.querySelectorAll("[data-cat]").forEach(x => x.setAttribute("aria-pressed", x.dataset.cat === cat)); drawDial(); }
+  else if (s.del) { const was = read("manual", []); write("manual", was.filter(x => String(x.id) !== s.del)); draw(); toast("Removed", undo("manual", was)); }
+  else if (s.filter) { filter = filter === s.filter ? "" : s.filter; draw(); }
+  else if (s.bill) { write("ticks", { ...read("ticks", {}), [s.bill]: b.getAttribute("aria-pressed") !== "true" }); draw(); document.querySelector(`[data-bill="${CSS.escape(s.bill)}"] .tick`)?.classList.add("pop"); }
+  else if (s.refund || s.norefund) { const was = read("refunds", {}); write("refunds", { ...was, [s.refund || s.norefund]: !!s.refund }); draw(); toast(s.refund ? "Counted as a refund" : "No longer a refund", undo("refunds", was)); }
+  else if (s.debt) { openDebt = openDebt === s.debt ? "" : s.debt; draw(); }
+  else if (s.full) { const d = debts().find(x => x.id === s.full); setPaid(d, (read("debts", {})[d.id] || 0) >= d.owed - .004 ? 0 : d.owed); }
+  else if (s.month) { view = s.month; draw(); }
+  else if (b.id === "moretx") { shown += 200; draw(); }
+});
+function setPaid(d, v) { const was = read("debts", {}); write("debts", { ...was, [d.id]: Math.min(Math.max(round(v), 0), d.owed) }); openDebt = ""; draw(); if (v >= d.owed - .004) document.querySelector(`[data-debt="${CSS.escape(d.id)}"] .tick`)?.classList.add("pop"); toast("Saved", undo("debts", was)); }
+document.body.addEventListener("submit", e => {
+  e.preventDefault(); const id = e.target.dataset.pay;
+  if (id) return setPaid(debts().find(d => d.id === id), Number($("pay-" + id).value) || 0);
+  if (e.target.id === "limits") {
+    const next = Object.fromEntries([...document.querySelectorAll("[data-lim]")].map(i => [i.dataset.lim, Math.max(round(Number(i.value) || 0), 0)])), was = read("limits", {});
+    if (!total(next)) return toast("Set at least one limit above zero");
+    write("limits", { ...was, [thisMonth()]: next }); draw(); toast(`Limit is ${pounds(total(next))} from this month`, undo("limits", was)); return;
+  }
+  if (e.target.id !== "add" || !(cost() > 0)) return;
+  const was = read("manual", []), entry = { id: Date.now(), date: today(), group: cat, cost: cost() };
+  view = thisMonth(); setCost(0); write("manual", was.concat(entry)); draw(); toast(`${money(entry.cost)} added to ${cat}`, () => write("manual", read("manual", []).filter(x => x.id !== entry.id)));
+});
+$("limits").addEventListener("input", () => $("limsum").textContent = pounds(round([...document.querySelectorAll("[data-lim]")].reduce((x, i) => x + (Number(i.value) || 0), 0))));
+document.body.addEventListener("change", e => {
+  const c = e.target.dataset.rule; if (c === undefined || !e.target.value) return;
+  const was = read("rules", {}), to = e.target.value; write("rules", { ...was, [c]: to }); draw(); toast(to === "Ignore" ? `${c} isn't counted now` : `${c} goes to ${to}`, undo("rules", was));
+});
+let quiet = 0; // stops the ruler and the box from chasing each other
+function setCost(v, from) {
+  if (from !== "box") $("cost").value = v ? v.toFixed(2) : "";
+  if (from !== "rule") { quiet = performance.now() + 120; $("tape").scrollLeft = Math.min(v, 100) * 24; }
+  $("save").disabled = !(v > 0); $("save").textContent = v ? "Add " + money(v) : "Add it"; drawDial();
+}
+$("marks").innerHTML = Array.from({ length: 21 }, (_, i) => `<span style="left:${i * 120}px">${i * 5}</span>`).join("");
+$("tape").addEventListener("scroll", () => { if (performance.now() < quiet) return; const v = Math.round($("tape").scrollLeft / 12) / 2; if (v !== cost()) setCost(v, "rule"); }, { passive: true });
+$("cost").oninput = () => setCost(cost(), "box");
+let idle; // after a swipe the ruler settles on the nearest 50p
+$("tape").addEventListener("scroll", () => { clearTimeout(idle); idle = setTimeout(() => { const to = Math.min(cost(), 100) * 24; if (!held && Math.abs($("tape").scrollLeft - to) > 1) { quiet = performance.now() + 400; $("tape").scrollTo({ left: to, behavior: calm.matches ? "auto" : "smooth" }); } }, 140); }, { passive: true });
+// the ruler can be dragged with a mouse, and dragging across the dial moves it too
+let held = null, dragged = false;
+for (const id of ["tape", "dial"]) {
+  const el = $(id);
+  el.addEventListener("pointerdown", e => { dragged = false; if (e.button || view !== thisMonth() || id === "tape" && e.pointerType !== "mouse") return; held = { x: e.clientX, far: 0, id: e.pointerId }; });
+  el.addEventListener("pointermove", e => {
+    if (!held || held.id !== e.pointerId) return; const dx = e.clientX - held.x; held.x = e.clientX; held.far += Math.abs(dx);
+    if (held.far > 6) { if (!dragged) { dragged = true; el.setPointerCapture(e.pointerId); } quiet = 0; $("tape").scrollLeft -= dx; }
+  });
+  for (const k of ["pointerup", "pointercancel"]) el.addEventListener(k, () => { if (!held) return; held = null; $("tape").dispatchEvent(new Event("scroll")); });
+}
+for (const [id, by] of [["less", -.5], ["plus", .5]]) { // hold to keep going
+  const b = $(id), step = () => setCost(Math.max(0, cost() + by)); let t;
+  b.addEventListener("pointerdown", e => { if (e.button) return; step(); const again = () => { step(); t = setTimeout(again, 60); }; t = setTimeout(again, 400); });
+  for (const k of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(k, () => clearTimeout(t));
+  b.addEventListener("contextmenu", e => e.preventDefault()); b.addEventListener("click", e => { if (!e.detail) step(); });
+}
+// light under the mouse
+document.addEventListener("pointermove", e => { const c = e.pointerType === "mouse" && e.target.closest?.(".card"); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty("--mx", e.clientX - r.left + "px"); c.style.setProperty("--my", e.clientY - r.top + "px"); }, { passive: true });
+// swipe sideways to change tab; anything with its own sideways drag keeps it
+{
+  let s = null; const order = TABS.map(t => t[0]);
+  $("scroll").addEventListener("touchstart", e => { const t = e.touches[0]; s = e.touches.length > 1 || !order.includes(tab) || e.target.closest("#tape, #dial, input, select, textarea") || t.clientX < 20 || t.clientX > innerWidth - 20 ? null : { x: t.clientX, y: t.clientY }; }, { passive: true });
+  $("scroll").addEventListener("touchend", e => { if (!s) return; const t = e.changedTouches[0], dx = t.clientX - s.x, dy = t.clientY - s.y; s = null; const to = order[order.indexOf(tab) - Math.sign(dx)]; if (to && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) go(to); }, { passive: true });
+}
+$("dial").onclick = () => { if (dragged) dragged = false; else replay(); }; $("find").oninput = () => drawSpend(monthData(view)); $("txall").onclick = () => { filter = ""; draw(); };
+$("prev").onclick = () => { view = shift(view, -1); draw(); }; $("next").onclick = () => { view = shift(view, 1); draw(); }; $("month").onchange = e => { view = e.target.value; draw(); };
+$("more").onclick = () => { go(tab === "data" ? "now" : "data"); };
+$("file").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return; note("Reading " + f.name);
+  try { store(await parse(f)); } catch (err) { note(err.message); }
+  e.target.value = ""; // so the same file can be picked again
+};
+$("copy").onclick = async () => {
+  const text = JSON.stringify({ budgetBackup: 1, ...Object.fromEntries(KEYS.map(k => [k, read(k, blank(k))])) });
+  try { await navigator.clipboard.writeText(text); toast("Backup copied"); } catch { $("paste").value = text; $("paste").select(); toast("Copy the text in the box"); }
+};
+$("restore").onclick = () => {
+  let b; try { b = JSON.parse($("paste").value); } catch {}
+  if (!isO(b) || b.budgetBackup !== 1 || !Array.isArray(b.manual) || KEYS.some(k => k !== "manual" && b[k] !== undefined && !isO(b[k])) || !b.manual.every(e => isO(e) && e.id && style[e.group] && e.cost > 0 && dateOf(e.date))
+    || Object.entries(b.tx || {}).some(([m, rows]) => !/^\d{4}-\d\d$/.test(m) || !Array.isArray(rows) || rows.some(t => !isO(t) || !t.k || !Number.isFinite(t.a) || !dateOf(t.d)))) return toast("That isn't a budget backup");
+  const back = [];
+  for (const k of KEYS) {
+    if (!b[k]) continue; const was = read(k, blank(k));
+    if (write(k, fromDocs(k, apply(toDocs(k, was), toDocs(k, b[k]))))) back.push(undo(k, was));
+  }
+  $("paste").value = ""; draw(); toast("Backup added", () => back.forEach(f => f()));
+};
+let drawnOn = today();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && today() !== drawnOn) { if (view === drawnOn.slice(0, 7)) view = thisMonth(); drawnOn = today(); draw(); } });
+const sizes = new ResizeObserver(() => tab === "trends" && drawLine(monthData(view))); sizes.observe($("t-trends"));
+
+/* sync: changes wait in "waiting", go up when online, then newer rows come down. The same way the weight tracker does it, in a separate table. */
+const clean = () => { for (const k in memory) delete memory[k]; };
+const TYPING = "#limits, #debts, #t-spend";
+let late = false, syncing = false, again = false, trouble = "", syncT;
+function refresh() { // new data never wipes a box you are typing in
+  if (document.activeElement?.closest(TYPING) && document.activeElement.matches("input, select")) { late = true; return; }
+  late = false; const look = read("look", "aurora"); if (look !== document.documentElement.dataset.look) setLook(look); draw();
+}
+document.addEventListener("focusout", () => setTimeout(() => late && !document.activeElement?.closest(TYPING) && refresh(), 300));
+const waiting = () => Object.keys({ ...mem("sending"), ...mem("waiting") }).length;
+function queue(patch) {
+  if (!mem("user") || !Object.keys(patch).length) return;
+  mem("waiting", mix(mem("waiting") || {}, patch)); clearTimeout(syncT); syncT = setTimeout(sync, 1000);
+}
+async function api(path, { body, token, method } = {}) {
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 20000);
+  try {
+    const res = await fetch(SYNC.url + path, { method: method || (body ? "POST" : "GET"), signal: stop.signal, cache: "no-store", headers: { apikey: SYNC.key, ...(token && { Authorization: "Bearer " + token }), ...(body && { "Content-Type": "application/json" }) }, body: body && JSON.stringify(body) });
+    const text = await res.text(); let j = null; try { j = JSON.parse(text); } catch {}
+    if (!res.ok) throw { status: res.status, code: j?.error_code || j?.code };
+    return j;
+  } finally { clearTimeout(t); }
+}
+const keep = s => mem("session", { token: s.access_token, refresh: s.refresh_token, until: Date.now() + (s.expires_in || 3600) * 1000 });
+async function token(force) {
+  const s = mem("session"); if (!s) throw { status: 401 };
+  if (!force && s.until - Date.now() > 60000) return s.token;
+  try { keep(await api("/auth/v1/token?grant_type=refresh_token", { body: { refresh_token: s.refresh } })); }
+  catch (e) { if ([400, 401, 403].includes(e.status)) mem("session", null); throw e; }
+  return mem("session").token;
+}
+async function exchange() {
+  const who = mem("user"); let t = await token();
+  const call = async (p, o) => { try { return await api(p, { ...o, token: t }); } catch (e) { if (e.status !== 401) throw e; t = await token(true); return api(p, { ...o, token: t }); } };
+  for (;;) {
+    const all = mix(mem("sending") || {}, mem("waiting") || {}), paths = Object.keys(all); if (!paths.length) break;
+    mem("sending", all); mem("waiting", null); const part = paths.slice(0, 20);
+    await call("/rest/v1/rpc/save_budget", { body: { changes: Object.fromEntries(part.map(p => [p, all[p]])) } });
+    for (const p of part) delete all[p]; mem("sending", Object.keys(all).length ? all : null);
+  }
+  // looks back a little, in case two devices saved at the same moment
+  const since = mem("since"), from = since ? new Date(Date.parse(since) - 10000).toISOString() : "1970-01-01T00:00:00Z"; let last = since, changed = false;
+  for (let off = 0; ; off += 50) {
+    const rows = await call(`/rest/v1/budget_docs?select=path,data,updated_at&updated_at=gte.${encodeURIComponent(from)}&order=updated_at,path&limit=50&offset=${off}`);
+    if (mem("user") !== who) return; // signed out while this was on its way
+    for (const { path, data, updated_at } of rows) {
+      if (!last || updated_at > last) last = updated_at;
+      if (!PATH.test(path) || !isO(data)) continue;
+      const k = keyOf(path), mine = mem("waiting")?.[path], docs = toDocs(k, read(k, blank(k))), next = live(mine ? mix(data, mine) : data);
+      if (same(docs[path] || {}, next)) continue;
+      memory[k] = fromDocs(k, { ...docs, [path]: next }); mem(k, memory[k]); changed = true;
+    }
+    if (rows.length < 50) break;
+  }
+  if (last) mem("since", last); if (changed) refresh();
+}
+async function sync() {
+  if (!mem("user") || !mem("session")) return sayState();
+  if (syncing) { again = true; return; } syncing = true;
+  try { navigator.locks ? await navigator.locks.request("budget", exchange) : await exchange(); trouble = ""; if (mem("user")) mem("synced", Date.now()); }
+  catch (e) { trouble = e?.name === "QuotaExceededError" ? "This device is full, so it can't save." : e?.status && e.status < 500 ? (mem("session") ? "Sync was refused. Your changes are safe on this device." : "Please sign in again to sync.") : navigator.onLine ? "Can't reach sync. It will keep trying." : "You're offline. It will sync when you're back."; }
+  syncing = false; sayState(); if (again) { again = false; sync(); }
+}
+function sayState() {
+  const n = waiting(), t = mem("synced"), lost = mem("user") && !mem("session");
+  $("synced").textContent = lost ? "Please sign in again to sync. Everything is still on this device." : trouble ? trouble + (n ? " Some changes are waiting." : "") : n ? "Syncing…" : t ? "Up to date, checked at " + new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + "." : "Syncing…";
+  $("syncnow").textContent = lost ? "Sign in" : "Sync now"; $("more").style.color = lost || trouble && n ? "var(--hot)" : "";
+}
+$("syncnow").onclick = () => mem("session") ? sync() : signIn();
+$("out").onclick = () => {
+  if (waiting()) return toast("Some changes haven't synced yet. Go online first.");
+  const s = mem("session"); if (s) api("/auth/v1/logout?scope=local", { method: "POST", token: s.token }).catch(() => {});
+  wipe(); location.reload();
+};
+const wipe = () => { for (const k of Object.keys(localStorage)) if (k.startsWith("budget:")) localStorage.removeItem(k); clean(); };
+addEventListener("online", sync); setInterval(() => document.hidden || sync(), 45000);
+document.addEventListener("visibilitychange", () => document.hidden || sync());
+addEventListener("storage", e => { // another tab changed something
+  if (e.key === "budget:user") return location.reload();
+  const k = e.key?.slice(7); if (e.key?.startsWith("budget:") && ALL.includes(k)) { delete memory[k]; refresh(); }
+});
+
+/* sign in: the weight tracker's email and password. There is no sign-up here. */
+const problem = e => ({ invalid_credentials: "That didn't match. Use your weight tracker email and password.", email_not_confirmed: "Tap the link in your sign-up email first.", otp_disabled: "There's no sign-in for that email.", otp_expired: "That link has expired or was already used. Ask for a new one.", bad_link: "That isn't a sign-in link.", over_email_send_rate_limit: "An email went out recently. Check your inbox, or wait an hour." })[e?.code]
+  || (e?.status === 429 ? "Too many tries. Wait a few minutes." : e?.status ? `That didn't work. Try again. (${e.code || e.status})` : "Can't connect. Check your internet.");
+const installed = navigator.standalone || matchMedia("(display-mode: standalone)").matches, ios = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+function signIn(step = "password", email = "") {
+  const d = $("auth"), again = !!mem("user");
+  const body = {
+    password: `<h2 id="authh">Sign in to your budget</h2><p class="sm mute">Use the same email and password as your weight tracker.</p>${ios && !installed ? `<p class="sm mute">Want it on your home screen? Tap Share, then Add to Home Screen, and sign in there instead. The two are kept separate.</p>` : ""}<label>Email<input id="ae" type="email" autocomplete="username" required></label><label>Password<input id="ap" type="password" autocomplete="current-password" required></label><button class="go">Sign in</button><button type="button" data-step="email">Email me a link instead</button>`,
+    email: `<h2 id="authh">Get a sign-in link</h2><p class="sm mute">Don't open the link when it arrives. You'll copy it and paste it here.</p><label>Email<input id="ae" type="email" autocomplete="username" required></label><button class="go">Send it</button><button type="button" data-step="password">Use my password</button>`,
+    paste: `<h2 id="authh">Check your email</h2><p class="sm mute">Press and hold the link, or right-click it, choose Copy, then paste it here. Opening it would sign you in to the weight tracker instead.</p><label>Link from the email<input id="al" autocomplete="off" autocapitalize="off" spellcheck="false" required></label><button class="go">Sign in</button><button type="button" data-step="password">Use my password</button>` }[step];
+  d.innerHTML = `<form class="card lit" data-auth="${step}">${body}<p class="sm hot" role="alert" id="authsay"></p>${again ? `<button type="button" data-step="">Not now</button>` : ""}</form>`;
+  if ($("ae")) $("ae").value = email;
+  d.querySelectorAll("[data-step]").forEach(b => b.onclick = () => b.dataset.step ? signIn(b.dataset.step, $("ae")?.value) : d.close());
+  d.querySelector("form").onsubmit = async e => {
+    e.preventDefault(); e.stopPropagation(); const go = d.querySelector(".go"), was = go.textContent; if (go.disabled) return;
+    go.disabled = true; go.textContent = "One moment…"; $("authsay").textContent = "";
+    try {
+      if (step === "email") { const to = $("ae").value.trim(); await api("/auth/v1/otp", { body: { email: to, create_user: false } }); return signIn("paste", to); }
+      const s = step === "paste" ? await api("/auth/v1/verify", { body: linkCode($("al").value) }) : await api("/auth/v1/token?grant_type=password", { body: { email: $("ae").value.trim(), password: $("ap").value } });
+      if (!s?.access_token || !s.user?.id) throw { status: 400 };
+      if (mem("user") !== s.user.id) wipe();
+      keep(s); mem("user", s.user.id); d.close(); d.innerHTML = ""; note("Getting your budget…"); await sync(); note("");
+      setLook(read("look", "aurora")); draw(); if (tab === "now") replay(); if (trouble) toast(trouble);
+    } catch (err) { $("authsay") ? $("authsay").textContent = problem(err) : toast(problem(err)); } finally { go.disabled = false; go.textContent = was; }
+  };
+  if (!d.open) d.showModal();
+}
+function linkCode(text) { // the link as it is in the email, or as Outlook rewrites it
+  try {
+    let u = new URL(text.trim()); if (/\.safelinks\.protection\.outlook\.com$/.test(u.hostname)) u = new URL(u.searchParams.get("url"));
+    const code = u.searchParams.get("token"); if (u.origin === SYNC.url && code) return { token_hash: code, type: u.searchParams.get("type") || "email" };
+  } catch {}
+  throw { status: 400, code: "bad_link" };
+}
+$("auth").addEventListener("close", () => { if (!mem("user")) signIn(); }); // Escape can't skip it
+
+setLook(read("look", "aurora")); draw(); setCost(0); enter(0); replay();
+if (mem("user")) { sync(); if (!mem("session")) toast("Please sign in again to sync"); } else signIn();
+navigator.storage?.persist?.();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
