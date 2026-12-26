@@ -1,15 +1,15 @@
 // Everyday foods: name | kcal per 100 g | protein per 100 g | usual portions in grams | other words to find it by.
 // Values: McCance and Widdowson's Composition of Foods Integrated Dataset 2021, Public Health England.
 // Contains public sector information licensed under the Open Government Licence v3.0.
-// The short names and portion sizes at the top are this app's own; portions are typical, not exact.
-const FOODS={top:302,text:`Boiled egg|143|14.1|egg 50;large egg 57|hard soft
+// The three marked typical are middle values from UK packets. The short names and portion sizes at the top are this app's own; portions are typical, not exact.
+const FOODS={top:305,text:`Boiled egg|143|14.1|egg 50;large egg 57|hard soft
 Poached egg|149|13.3|egg 50;large egg 57
 Fried egg|200|14.7|egg 50;large egg 57
 Scrambled egg, plain|152|14.6|2 eggs 100;3 eggs 150|scrambled eggs
 Scrambled egg, milk added|237|11|2 eggs 120;3 eggs 180|scrambled eggs
 Omelette, plain|191|10.9|2-egg omelette 120;3-egg omelette 180
 Omelette, cheese|268|15.9|2-egg omelette 150;3-egg omelette 210
-Egg, raw|131|12.6|egg 50;large egg 57|whole
+Egg|131|12.6|egg 50;large egg 57|whole
 Egg white, cooked|52|13|egg white 33|whites
 Tuna in brine or spring water, drained|109|24.9|can 102;small can 60|tinned canned
 Tuna in sunflower oil, drained|159|25.4|can 102;small can 60|tinned canned
@@ -66,7 +66,7 @@ Tinned pink salmon, drained|138|23.6|half can 75;can 150|canned
 Cod, baked|100|23.9|fillet 120|white fish
 Cod, raw|75|17.5|fillet 140|white fish uncooked
 Haddock, grilled|98|23.9|fillet 120|white fish
-Battered cod, chip shop|240|16.8|medium fish 180;large fish 225|fish and chips
+Battered cod, chip shop|240|16.8|medium fish 180;large fish 225|chippy
 Fish fingers, grilled or baked|223|14.3|finger 28;3 fingers 84;5 fingers 140
 Sardines in brine, drained|170|22.1|tin 90|canned
 Sardines in tomato sauce|175|18.5|tin 120|canned
@@ -304,6 +304,9 @@ White wine, dry|75|0.1|175 ml glass 175;250 ml glass 250|ml
 Diet cola|1|0|can 330;bottle 500|ml coke zero pepsi max sugar free
 Energy drink|42|0|can 250;large can 500|ml red bull monster
 Spirits (vodka, gin, rum, whisky)|222|0|single 25 ml 25;double 50 ml 50|ml
+Whey protein powder, typical|387|73|scoop 30;2 scoops 60|shake isolate diet
+Greek yoghurt, 0% fat, typical|57|10|serving 150;pot 170|yogurt fat free fage skyr authentic
+Protein bar, typical|350|32|bar 60|grenade
 Ackee, canned, drained|151|2.9
 Agar, dried, soaked and drained|2|0.2
 Agar, dried|16|1.3
